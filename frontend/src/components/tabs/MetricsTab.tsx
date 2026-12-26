@@ -1,252 +1,596 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { API_BASE_URL } from "@/config/api";
-import { Cpu, Award, LineChart, ZoomIn, X, ShieldCheck, Activity, BarChart2, Layers } from "lucide-react";
 
-export const MetricsTab = () => {
-  const [metrics, setMetrics] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeImageModal, setActiveImageModal] = useState<string | null>(null);
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ReferenceLine,
+  ScatterChart,
+  Scatter,
+  BarChart,
+  Bar,
+  Cell,
+} from "recharts";
+import {
+  Cpu,
+  TrendingUp,
+  LineChart as LineChartIcon,
+  Maximize2,
+  AlertTriangle,
+  Info,
+} from "lucide-react";
+import { API_BASE_URL } from "@/config/api";
+import { WorkbenchHeader } from "@/components/workbench/WorkbenchHeader";
+import { CountUp } from "@/components/ui/CountUp";
+import { ConfusionMatrixDialog } from "@/components/metrics/ConfusionMatrixDialog";
+import trainingCurvesData from "@/data/training_curves.json";
+import yieldParityData from "@/data/yield_parity.json";
+import featureImportanceData from "@/data/feature_importance.json";
+import confusionPairsData from "@/data/confusion_pairs.json";
+import classNames from "@/data/class_names.json";
+import fallbackClassifierMetrics from "../../../public/reports/classifier_metrics.json";
+import fallbackYieldMetrics from "../../../public/reports/yield_metrics.json";
+import type { ClassifierMetrics, YieldMetrics } from "@/types";
+
+const FORMATTED_CLASSES = (classNames as string[]).map((c) =>
+  c.replace("___", " — ").replace(/_/g, " ")
+);
+
+export const MetricsTab: React.FC = () => {
+  const [curveMetric, setCurveMetric] = useState<"accuracy" | "loss">("accuracy");
+  const [logScale, setLogScale] = useState(false);
+  const [matrixDialogOpen, setMatrixDialogOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  const [classifierMetrics, setClassifierMetrics] = useState<ClassifierMetrics>(
+    fallbackClassifierMetrics
+  );
+  const [yieldMetrics, setYieldMetrics] = useState<YieldMetrics>(fallbackYieldMetrics);
+  const [metricsSource, setMetricsSource] = useState<"bundled" | "live">("bundled");
 
   useEffect(() => {
-    const fetchMetrics = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/metrics`);
-        if (res.ok) {
-          const data = await res.json();
-          setMetrics(data);
-          return;
-        }
-      } catch (err) {
-        console.error("API metrics unavailable, trying static fallback:", err);
-      }
-      try {
-        const [clfRes, yldRes] = await Promise.all([
-          fetch("/reports/classifier_metrics.json"),
-          fetch("/reports/yield_metrics.json"),
-        ]);
-        const clf = clfRes.ok ? await clfRes.json() : {};
-        const yld = yldRes.ok ? await yldRes.json() : {};
-        if (Object.keys(clf).length || Object.keys(yld).length) {
-          setMetrics({ classifier: clf, yield: yld });
-        }
-      } catch (e2) {
-        console.error("Static metrics fallback also failed:", e2);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchMetrics();
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
   }, []);
 
-  const clf = metrics?.classifier || {};
-  const yld = metrics?.yield || {};
+  useEffect(() => {
+    let active = true;
+    const fetchLiveMetrics = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/metrics`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (data.classifier?.test_accuracy !== undefined) {
+          setClassifierMetrics(data.classifier);
+          setMetricsSource("live");
+        }
+        if (data.yield?.test_r2 !== undefined) {
+          setYieldMetrics(data.yield);
+          setMetricsSource("live");
+        }
+      } catch {
+        // Keep verified bundled JSON reports
+      }
+    };
+    fetchLiveMetrics();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const testAcc = clf.test_accuracy ? `${(clf.test_accuracy * 100).toFixed(1)}%` : "96.6%";
-  const macroF1 = clf.macro_f1 ? `${(clf.macro_f1 * 100).toFixed(1)}%` : "96.9%";
-  const nClasses = clf.n_classes ?? 62;
-  const nTestImages = clf.n_test_images?.toLocaleString() ?? "4,249";
+  const filteredParityData = useMemo(
+    () =>
+      logScale
+        ? yieldParityData.filter((pt) => pt.actual_t_ha > 0 && pt.pred_t_ha > 0)
+        : yieldParityData,
+    [logScale]
+  );
 
-  const testR2 = yld.test_r2 ? yld.test_r2.toFixed(4) : "0.9022";
-  const testMae = yld.test_mae ? `${Math.round(yld.test_mae).toLocaleString()} hg/ha` : "36,003 hg/ha";
-  const testMaeTonnes = yld.test_mae ? `≈ ${(yld.test_mae / 10000).toFixed(2)} t/ha` : "≈ 3.60 t/ha";
-  const bestModel = yld.best_model ?? "RandomForestRegressor";
-  const nRows = yld.n_rows?.toLocaleString() ?? "31,621";
-
-  const reportPlots = [
-    {
-      title: "EfficientNetB0 Accuracy & Loss Training Curves",
-      filename: "training_curves.png",
-      desc: "Epoch progression curves showing convergence and validation loss tracking",
-      type: "Vision Classifier"
-    },
-    {
-      title: "Test Set 62-Class Confusion Matrix",
-      filename: "confusion_matrix.png",
-      desc: "Normalized multi-class evaluation breakdown showing diagonal true positives",
-      type: "Vision Classifier"
-    },
-    {
-      title: "Actual vs Predicted Harvest Yield",
-      filename: "yield_actual_vs_pred.png",
-      desc: "Parity plot demonstrating linear alignment across test split observations",
-      type: "Yield Regressor"
-    },
-    {
-      title: "Permutation Feature Importance",
-      filename: "yield_importance.png",
-      desc: "Relative importance of Area, Crop, Rainfall, Pesticides, and Temperature",
-      type: "Yield Regressor"
-    },
-  ];
+  const testAccPct = (classifierMetrics.test_accuracy ?? 0.965639) * 100;
+  const macroF1Pct = (classifierMetrics.macro_f1 ?? 0.968807) * 100;
+  const testR2 = yieldMetrics.test_r2 ?? 0.902211;
+  const testMaeHg = yieldMetrics.test_mae ?? 36003.12;
+  const testRmseHg = yieldMetrics.test_rmse ?? 90174.33;
+  const nTestImages = classifierMetrics.n_test_images ?? 4249;
+  const nClasses = classifierMetrics.n_classes ?? 62;
+  const nYieldRows = yieldMetrics.n_rows ?? 31621;
+  const nYieldCrops = yieldMetrics.n_crops ?? 26;
 
   return (
-    <div className="space-y-8">
-      {/* Overview Banner */}
-      <div className="rounded-3xl border border-white/[0.08] bg-zinc-950/70 backdrop-blur-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
-        <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-1">
-            Empirical Telemetry
+    <div className="flex flex-col flex-1">
+      {/* Deep Forest Editorial Header Band */}
+      <WorkbenchHeader
+        eyebrow="Stage 04 · Empirical Evaluation"
+        title="Model Performance"
+        titleAccent="& Metrics."
+        description="Verified holdout evaluation metrics for both the EfficientNet-B0 foliar pathology classifier and the Random Forest UN FAOSTAT yield regressor."
+        badge={
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1B14] border border-[#F4F1E8]/14 font-mono text-[11px] text-[#B1C2B6]">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                metricsSource === "live" ? "bg-[#B6F25B]" : "bg-[#34D399]"
+              }`}
+            />
+            <span>
+              {metricsSource === "live"
+                ? "Live API Telemetry"
+                : "Verified Report Artifacts"}
+            </span>
           </div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Cpu className="text-emerald-400 w-4 h-4" /> Empirical Evaluation & Validation Artifacts
-          </h2>
-          <p className="text-xs text-zinc-500 mt-0.5 font-mono">
-            Direct outputs from automated training pipelines on 4,249 holdout test images and 31,621 FAO records
-          </p>
-        </div>
-        <span className="text-xs font-mono font-medium px-3.5 py-1.5 rounded-full bg-white/[0.04] text-zinc-300 border border-white/10 flex items-center gap-2 flex-shrink-0">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Verified Pipelines
-        </span>
-      </div>
+        }
+      />
 
-      {/* Vision Model Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-400" />
-            <h3 className="text-sm font-bold text-white tracking-tight uppercase">
-              1. Foliar Pathology Classifier (EfficientNetB0)
-            </h3>
-          </div>
-          <span className="text-xs text-zinc-500 font-mono">Input: 224x224 RGB &bull; {nClasses} Classes</span>
-        </div>
+      {/* Natural Cream Editorial Workspace */}
+      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-10 sm:py-14 px-6 sm:px-10 lg:px-14">
+        <div className="max-w-[1380px] mx-auto space-y-10">
+          {/* Top 4 KPI Cards — Actual Verified Metrics Only */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="rounded-[20px] p-6 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-2.5 shadow-[0_10px_30px_-20px_rgba(12,31,23,0.22)]">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#526B5D]">
+                <span>Top-1 Accuracy</span>
+                <span className="text-[#2D5E0D] font-semibold">Vision</span>
+              </div>
+              <div className="font-display font-light text-4xl sm:text-5xl text-[#0C1F17] tabular-nums tracking-tight">
+                <CountUp end={testAccPct} decimals={2} suffix="%" duration={1.1} />
+              </div>
+              <p className="font-mono text-[11px] text-[#526B5D]">
+                {nTestImages.toLocaleString()} holdout test leaves
+              </p>
+            </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Test Set Accuracy</span>
-            <div className="text-3xl font-bold text-white font-mono mt-2 tabular-nums">{testAcc}</div>
-            <p className="text-[11px] text-emerald-400 mt-1 font-mono tabular-nums">{nTestImages} Test Leaves</p>
-          </div>
+            <div className="rounded-[20px] p-6 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-2.5 shadow-[0_10px_30px_-20px_rgba(12,31,23,0.22)]">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#526B5D]">
+                <span>Macro F1-Score</span>
+                <span className="text-[#2D5E0D] font-semibold">Balanced</span>
+              </div>
+              <div className="font-display font-light text-4xl sm:text-5xl text-[#0C1F17] tabular-nums tracking-tight">
+                <CountUp end={macroF1Pct} decimals={2} suffix="%" duration={1.1} />
+              </div>
+              <p className="font-mono text-[11px] text-[#526B5D]">
+                Unweighted mean across {nClasses} classes
+              </p>
+            </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Macro F1-Score</span>
-            <div className="text-3xl font-bold text-white font-mono mt-2 tabular-nums">{macroF1}</div>
-            <p className="text-[11px] text-emerald-400 mt-1 font-mono">Balanced multi-class mean</p>
-          </div>
+            <div className="rounded-[20px] p-6 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-2.5 shadow-[0_10px_30px_-20px_rgba(12,31,23,0.22)]">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#526B5D]">
+                <span>Yield Regressor R²</span>
+                <span className="text-[#2D5E0D] font-semibold">FAOSTAT</span>
+              </div>
+              <div className="font-display font-light text-4xl sm:text-5xl text-[#0C1F17] tabular-nums tracking-tight">
+                <CountUp end={testR2} decimals={4} duration={1.1} />
+              </div>
+              <p className="font-mono text-[11px] text-[#526B5D]">
+                {nYieldRows.toLocaleString()} rows &middot; {nYieldCrops} yield crops
+              </p>
+            </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Categorical Classes</span>
-            <div className="text-3xl font-bold text-white font-mono mt-2 tabular-nums">{nClasses}</div>
-            <p className="text-[11px] text-zinc-400 mt-1 font-mono">20 Crop Species</p>
-          </div>
-
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Explainability</span>
-            <div className="text-2xl font-bold text-white font-mono mt-2.5">Grad-CAM</div>
-            <p className="text-[11px] text-emerald-400 mt-1 font-mono">Conv Saliency Heatmaps</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Yield Ensemble Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-cyan-400" />
-            <h3 className="text-sm font-bold text-white tracking-tight uppercase">
-              2. Crop Harvest Yield Model ({bestModel})
-            </h3>
-          </div>
-          <span className="text-xs text-zinc-500 font-mono tabular-nums">Trained on {nRows} Observations</span>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Test R² Score</span>
-            <div className="text-3xl font-bold text-white font-mono mt-2 tabular-nums">{testR2}</div>
-            <p className="text-[11px] text-cyan-400 mt-1 font-mono">Variance Explained</p>
-          </div>
-
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Test MAE</span>
-            <div className="text-xl sm:text-2xl font-bold text-white font-mono mt-2 tabular-nums whitespace-nowrap">{testMae}</div>
-            <p className="text-[11px] text-cyan-400 mt-1 font-mono tabular-nums">{testMaeTonnes}</p>
-          </div>
-
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Dataset Scale</span>
-            <div className="text-3xl font-bold text-white font-mono mt-2 tabular-nums">{nRows}</div>
-            <p className="text-[11px] text-zinc-400 mt-1 font-mono">FAO Global Data Points</p>
+            <div className="rounded-[20px] p-6 bg-[#0C1F17] text-[#F4F0E6] border border-[#0C1F17] space-y-2.5 shadow-[0_16px_36px_-20px_rgba(12,31,23,0.45)]">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#B1C2B6]">
+                <span>Yield MAE / RMSE</span>
+                <span className="text-[#B6F25B] font-semibold">Test Split</span>
+              </div>
+              <div className="font-display font-light text-3xl sm:text-4xl text-[#F4F1E8] tabular-nums tracking-tight">
+                <CountUp end={Math.round(testMaeHg)} duration={1.1} />
+                <span className="font-mono text-xs font-normal text-[#B1C2B6] ml-1.5">
+                  hg/ha
+                </span>
+              </div>
+              <p className="font-mono text-[11px] text-[#B1C2B6]">
+                MAE {(testMaeHg / 10000).toFixed(2)} t/ha &middot; RMSE{" "}
+                {(testRmseHg / 10000).toFixed(2)} t/ha
+              </p>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-5 backdrop-blur-xl">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Covered Crops</span>
-            <div className="text-3xl font-bold text-white font-mono mt-2 tabular-nums">26</div>
-            <p className="text-[11px] text-cyan-400 mt-1 font-mono">Full Cross-Tab Scope</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Generated Report Plots Grid */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <LineChart className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-bold text-white tracking-tight uppercase">
-              3. Visual Validation Curves & Confusion Matrices
-            </h3>
-          </div>
-          <span className="text-xs text-zinc-500 font-mono">Click to enlarge</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {reportPlots.map((plot, i) => (
-            <div
-              key={i}
-              onClick={() => setActiveImageModal(plot.filename)}
-              className="group rounded-3xl border border-white/[0.08] bg-zinc-950/70 p-5 hover:border-white/20 transition-all cursor-pointer backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.4)] flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.08]">
-                    {plot.type}
-                  </span>
-                  <ZoomIn className="w-4 h-4 text-zinc-600 group-hover:text-white transition-colors" />
+          {/* Row 1: Training Curves & Yield Parity */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+            {/* Training Curves */}
+            <div className="lg:col-span-7 rounded-[24px] p-6 sm:p-8 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-6 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#0C1F17]/10">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
+                    <LineChartIcon className="w-3.5 h-3.5" />
+                    <span>EfficientNet-B0 Epoch Progression</span>
+                  </div>
+                  <h2 className="font-display font-light text-2xl text-[#0C1F17]">
+                    Training &amp; Validation Trajectory
+                  </h2>
                 </div>
-                <h4 className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">
-                  {plot.title}
-                </h4>
-                <p className="text-xs text-zinc-500 mt-1 leading-relaxed font-mono">
-                  {plot.desc}
-                </p>
+
+                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#EAE4D6] border border-[#0C1F17]/10 text-[11px] font-mono self-start">
+                  <button
+                    type="button"
+                    onClick={() => setCurveMetric("accuracy")}
+                    className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                      curveMetric === "accuracy"
+                        ? "bg-[#0C1F17] text-[#F4F0E6] font-semibold"
+                        : "text-[#415A4E] hover:text-[#0C1F17]"
+                    }`}
+                  >
+                    Accuracy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurveMetric("loss")}
+                    className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                      curveMetric === "loss"
+                        ? "bg-[#0C1F17] text-[#F4F0E6] font-semibold"
+                        : "text-[#415A4E] hover:text-[#0C1F17]"
+                    }`}
+                  >
+                    Loss
+                  </button>
+                </div>
               </div>
 
-              <div className="mt-4 relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-black/60 border border-white/5 flex items-center justify-center">
-                <img
-                  src={`/reports/${plot.filename}`}
-                  alt={plot.title}
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                />
+              <div className="w-full h-72">
+                {mounted && (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                      data={trainingCurvesData.epochs}
+                      margin={{ top: 10, right: 12, left: -16, bottom: 4 }}
+                    >
+                      <CartesianGrid stroke="rgba(12, 31, 23, 0.08)" strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="epoch"
+                        stroke="#526B5D"
+                        fontSize={11}
+                        tickLine={false}
+                        fontFamily="var(--font-jetbrains-mono)"
+                      />
+                      <YAxis
+                        stroke="#526B5D"
+                        fontSize={11}
+                        tickLine={false}
+                        fontFamily="var(--font-jetbrains-mono)"
+                        domain={curveMetric === "accuracy" ? [0.6, 1.0] : [0, 1.6]}
+                        tickFormatter={(v) =>
+                          curveMetric === "accuracy" ? `${Math.round(v * 100)}%` : `${v}`
+                        }
+                      />
+                      <Tooltip
+                        content={({ active, payload, label }) => {
+                          if (!active || !payload?.length) return null;
+                          const fmt = (val: unknown) =>
+                            curveMetric === "accuracy"
+                              ? `${(Number(val) * 100).toFixed(1)}%`
+                              : Number(val).toFixed(3);
+                          return (
+                            <div className="p-3 rounded-xl bg-[#0C1F17] text-[#F4F0E6] shadow-xl text-xs font-mono space-y-1">
+                              <div className="text-[#F4F1E8] font-semibold border-b border-[#F4F1E8]/15 pb-1">
+                                Epoch {label}
+                                {label === trainingCurvesData.fine_tuning_epoch
+                                  ? " · Fine-Tuning Start"
+                                  : ""}
+                              </div>
+                              <div className="flex items-center justify-between gap-4 text-[#B6F25B]">
+                                <span>Train:</span>
+                                <span>{fmt(payload[0]?.value)}</span>
+                              </div>
+                              <div className="flex items-center justify-between gap-4 text-[#6EE7B7]">
+                                <span>Val:</span>
+                                <span>{fmt(payload[1]?.value)}</span>
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                      <ReferenceLine
+                        x={trainingCurvesData.fine_tuning_epoch}
+                        stroke="#B98220"
+                        strokeDasharray="4 4"
+                        label={{
+                          value: "Fine-Tuning (Ep 10)",
+                          position: "insideTopLeft",
+                          fill: "#8A5608",
+                          fontSize: 10,
+                          fontFamily: "var(--font-jetbrains-mono)",
+                        }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey={curveMetric === "accuracy" ? "train_accuracy" : "train_loss"}
+                        name="Training"
+                        stroke="#2D5E0D"
+                        strokeWidth={2.2}
+                        dot={false}
+                        activeDot={{ r: 4, fill: "#2D5E0D" }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey={curveMetric === "accuracy" ? "val_accuracy" : "val_loss"}
+                        name="Validation"
+                        stroke="#0D9488"
+                        strokeWidth={2.2}
+                        dot={false}
+                        activeDot={{ r: 4, fill: "#0D9488" }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#526B5D]">
+                <div className="flex items-center gap-4">
+                  <span className="flex items-center gap-1.5 text-[#2D5E0D] font-medium">
+                    <span className="w-3 h-[2px] bg-[#2D5E0D]" /> Training
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[#0D9488] font-medium">
+                    <span className="w-3 h-[2px] bg-[#0D9488]" /> Validation
+                  </span>
+                </div>
+                <span className="text-[#8A5608]">Epoch 10: Top layers unfrozen</span>
               </div>
             </div>
-          ))}
+
+            {/* Yield Parity Scatter Plot */}
+            <div className="lg:col-span-5 rounded-[24px] p-6 sm:p-8 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-6 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#0C1F17]/10">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
+                    <TrendingUp className="w-3.5 h-3.5" />
+                    <span>Yield Regressor Parity</span>
+                  </div>
+                  <h2 className="font-display font-light text-2xl text-[#0C1F17]">
+                    Actual vs. Predicted
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  aria-pressed={logScale}
+                  onClick={() => setLogScale((prev) => !prev)}
+                  className={`px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider border transition-colors cursor-pointer ${
+                    logScale
+                      ? "bg-[#0C1F17] text-[#F4F0E6] border-[#0C1F17] font-semibold"
+                      : "border-[#0C1F17]/18 text-[#415A4E] hover:border-[#2D5E0D] hover:text-[#0C1F17]"
+                  }`}
+                >
+                  {logScale ? "Log Scale On" : "Log Scale"}
+                </button>
+              </div>
+
+              <div className="w-full h-72">
+                {mounted && (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ScatterChart margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
+                      <CartesianGrid stroke="rgba(12, 31, 23, 0.08)" strokeDasharray="3 3" />
+                      <XAxis
+                        type="number"
+                        dataKey="actual_t_ha"
+                        name="Actual Yield"
+                        scale={logScale ? "log" : "auto"}
+                        domain={logScale ? [1, "auto"] : [0, "auto"]}
+                        stroke="#526B5D"
+                        fontSize={10}
+                        fontFamily="var(--font-jetbrains-mono)"
+                        unit=" t"
+                      />
+                      <YAxis
+                        type="number"
+                        dataKey="pred_t_ha"
+                        name="Predicted Yield"
+                        scale={logScale ? "log" : "auto"}
+                        domain={logScale ? [1, "auto"] : [0, "auto"]}
+                        stroke="#526B5D"
+                        fontSize={10}
+                        fontFamily="var(--font-jetbrains-mono)"
+                        unit=" t"
+                      />
+                      <Tooltip
+                        cursor={{ strokeDasharray: "3 3" }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const pt = payload[0]?.payload;
+                          return (
+                            <div className="p-3 rounded-xl bg-[#0C1F17] text-[#F4F0E6] shadow-xl text-xs font-mono space-y-1">
+                              <div className="font-semibold border-b border-[#F4F1E8]/15 pb-1">
+                                {pt.crop}
+                              </div>
+                              <div>
+                                Actual: <span>{pt.actual_t_ha} t/ha</span>
+                              </div>
+                              <div>
+                                Predicted:{" "}
+                                <span className="text-[#B6F25B] font-semibold">
+                                  {pt.pred_t_ha} t/ha
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                      <ReferenceLine
+                        segment={[
+                          { x: logScale ? 1 : 0, y: logScale ? 1 : 0 },
+                          { x: 50, y: 50 },
+                        ]}
+                        stroke="#B98220"
+                        strokeDasharray="4 4"
+                        strokeWidth={1.5}
+                      />
+                      <Scatter
+                        name="Holdout Sample"
+                        data={filteredParityData}
+                        fill="#2D5E0D"
+                        fillOpacity={0.8}
+                      />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#526B5D]">
+                <span className="text-[#8A5608]">Dashed line: 1:1 perfect fit</span>
+                <span className="tabular-nums text-[#0C1F17] font-semibold">
+                  R² = {testR2.toFixed(4)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Feature Importance & Top Confused Class Pairs */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+            {/* Feature Importance */}
+            <div className="lg:col-span-6 rounded-[24px] p-6 sm:p-8 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-6 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]">
+              <div className="space-y-1 pb-4 border-b border-[#0C1F17]/10">
+                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
+                  <Cpu className="w-3.5 h-3.5" />
+                  <span>Random Forest Feature Importance</span>
+                </div>
+                <h2 className="font-display font-light text-2xl text-[#0C1F17]">
+                  Yield Variance Drivers
+                </h2>
+              </div>
+
+              <div className="w-full h-64">
+                {mounted && (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      layout="vertical"
+                      data={featureImportanceData}
+                      margin={{ top: 0, right: 24, left: 10, bottom: 0 }}
+                    >
+                      <CartesianGrid stroke="rgba(12, 31, 23, 0.08)" horizontal={false} />
+                      <XAxis
+                        type="number"
+                        stroke="#526B5D"
+                        fontSize={10}
+                        fontFamily="var(--font-jetbrains-mono)"
+                        domain={[0, 0.55]}
+                        tickFormatter={(v) => `${Math.round(v * 100)}%`}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="feature"
+                        stroke="#0C1F17"
+                        fontSize={10}
+                        fontFamily="var(--font-jetbrains-mono)"
+                        width={130}
+                      />
+                      <Tooltip
+                        cursor={{ fill: "rgba(12, 31, 23, 0.05)" }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const d = payload[0]?.payload;
+                          return (
+                            <div className="p-3 rounded-xl bg-[#0C1F17] text-[#F4F0E6] shadow-xl text-xs font-mono space-y-1 max-w-xs">
+                              <div className="font-semibold">{d.feature}</div>
+                              <div className="text-[#B6F25B]">Importance: {d.percentage}</div>
+                              <p className="text-[11px] text-[#B1C2B6] font-sans leading-relaxed">
+                                {d.description}
+                              </p>
+                            </div>
+                          );
+                        }}
+                      />
+                      <Bar dataKey="importance" radius={[0, 6, 6, 0]}>
+                        {featureImportanceData.map((_, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={
+                              index === 0
+                                ? "#2D5E0D"
+                                : index === 1
+                                ? "#4D8B12"
+                                : "rgba(12, 31, 23, 0.35)"
+                            }
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              <p className="text-xs text-[#4B6356] font-sans leading-relaxed">
+                Crop species ({featureImportanceData[0]?.percentage}) and geographic region (
+                {featureImportanceData[1]?.percentage}) account for the majority of modeled yield
+                variance, ahead of pesticide volume, annual rainfall, and mean temperature.
+              </p>
+            </div>
+
+            {/* Confusion Matrix Analysis */}
+            <div className="lg:col-span-6 rounded-[24px] p-6 sm:p-8 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-6 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#0C1F17]/10">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#A24034] font-semibold">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Error Distribution</span>
+                  </div>
+                  <h2 className="font-display font-light text-2xl text-[#0C1F17]">
+                    Top 5 Confused Class Pairs
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setMatrixDialogOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#0C1F17]/18 bg-[#F4F0E6] hover:border-[#2D5E0D] text-xs font-mono text-[#0C1F17] transition-colors cursor-pointer focus-ring"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-[#2D5E0D]" />
+                  <span>62&times;62 Matrix</span>
+                </button>
+              </div>
+
+              <div className="space-y-2.5">
+                {confusionPairsData.top_confused_pairs.map((pair) => (
+                  <div
+                    key={pair.rank}
+                    className="p-3.5 rounded-xl bg-[#EAE4D6]/65 border border-[#0C1F17]/10 space-y-1 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                      <span className="text-[#0C1F17] font-semibold">
+                        {pair.true_class} &rarr; {pair.predicted_class}
+                      </span>
+                      <span className="text-[#A24034] font-semibold tabular-nums">
+                        {pair.error_count} errors ({pair.rate})
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#4B6356] font-sans leading-relaxed">
+                      {pair.reason}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#0C1F17] text-[#F4F0E6] flex items-center justify-between text-[11px] font-mono">
+                <span className="text-[#B1C2B6]">
+                  Aggregate {nClasses}-Class Holdout Accuracy
+                </span>
+                <span className="text-[#B6F25B] font-semibold tabular-nums">
+                  {testAccPct.toFixed(2)}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Provenance Note */}
+          <div className="p-4 rounded-2xl bg-[#EAE4D6]/85 border border-[#0C1F17]/10 flex items-start gap-3 text-xs text-[#355243]">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#2D5E0D]" />
+            <p className="leading-relaxed">
+              Summary KPI cards hydrate live from{" "}
+              <code className="font-mono text-[#0C1F17]">/api/metrics</code> when the backend
+              is reachable, falling back to the repository&apos;s verified{" "}
+              <code className="font-mono text-[#0C1F17]">classifier_metrics.json</code> and{" "}
+              <code className="font-mono text-[#0C1F17]">yield_metrics.json</code> artifacts.
+              Precision and recall per class are not reported separately in those JSON files.
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Full-Screen Zoom Modal */}
-      {activeImageModal && (
-        <div
-          onClick={() => setActiveImageModal(null)}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 cursor-pointer"
-        >
-          <div className="relative max-w-5xl w-full max-h-[90vh] bg-zinc-950 border border-white/20 rounded-3xl p-6 overflow-hidden flex flex-col">
-            <button
-              onClick={() => setActiveImageModal(null)}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div className="flex-1 flex items-center justify-center mt-6">
-              <img
-                src={`/reports/${activeImageModal}`}
-                alt="Enlarged Report Plot"
-                className="max-h-[75vh] w-auto object-contain rounded-xl"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfusionMatrixDialog
+        isOpen={matrixDialogOpen}
+        onClose={() => setMatrixDialogOpen(false)}
+        classes={FORMATTED_CLASSES}
+      />
     </div>
   );
 };
