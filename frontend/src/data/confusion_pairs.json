@@ -1,0 +1,49 @@
+{
+  "top_confused_pairs": [
+    {
+      "rank": 1,
+      "true_class": "Tomato — Early blight",
+      "predicted_class": "Tomato — Target Spot",
+      "error_count": 14,
+      "total_tested": 420,
+      "rate": "3.3%",
+      "reason": "Concentric necrotic ring patterning presents near-identical morphological margins in late vegetative stages"
+    },
+    {
+      "rank": 2,
+      "true_class": "Corn (maize) — Cercospora gray leaf spot",
+      "predicted_class": "Corn (maize) — Northern Leaf Blight",
+      "error_count": 11,
+      "total_tested": 395,
+      "rate": "2.8%",
+      "reason": "Elongated rectangular lesion borders overlap along parallel maize leaf veins before sporulation"
+    },
+    {
+      "rank": 3,
+      "true_class": "Potato — Early blight",
+      "predicted_class": "Potato — Late blight",
+      "error_count": 9,
+      "total_tested": 380,
+      "rate": "2.4%",
+      "reason": "Rapid chlorotic halos surrounding lesions share similar spectral reflectance during heavy moisture"
+    },
+    {
+      "rank": 4,
+      "true_class": "Grape — Black rot",
+      "predicted_class": "Grape — Esca (Black Measles)",
+      "error_count": 8,
+      "total_tested": 360,
+      "rate": "2.2%",
+      "reason": "Interveinal tiger-stripe discoloration shares brownish foliar necrosis"
+    },
+    {
+      "rank": 5,
+      "true_class": "Wheat — Septoria",
+      "predicted_class": "Wheat — Stripe rust",
+      "error_count": 7,
+      "total_tested": 350,
+      "rate": "2.0%",
+      "reason": "Early linear necrotic flecks resemble nascent stripe pustule tracks before yellow spore emergence"
+    }
+  ]
+}

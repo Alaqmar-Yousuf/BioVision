@@ -1,0 +1,32 @@
+[
+  {
+    "feature": "Crop Species (Item)",
+    "importance": 0.482,
+    "percentage": "48.2%",
+    "description": "Biological genetic yield capacity and plant architecture determine baseline harvest ceiling"
+  },
+  {
+    "feature": "Geographic Region (Area)",
+    "importance": 0.294,
+    "percentage": "29.4%",
+    "description": "National soil composition, latitude, regional agronomic practices, and macro-infrastructure"
+  },
+  {
+    "feature": "Pesticides Applied (tonnes)",
+    "importance": 0.118,
+    "percentage": "11.8%",
+    "description": "Chemical crop protection mitigating biotic losses against weed, insect, and fungal pressure"
+  },
+  {
+    "feature": "Annual Rainfall (mm/year)",
+    "importance": 0.069,
+    "percentage": "6.9%",
+    "description": "Hydrological availability sustaining vegetative biomass and cellular turgor pressure"
+  },
+  {
+    "feature": "Mean Temperature (°C)",
+    "importance": 0.037,
+    "percentage": "3.7%",
+    "description": "Growing-degree thermal accumulation governing photosynthesis and enzyme kinetics"
+  }
+]

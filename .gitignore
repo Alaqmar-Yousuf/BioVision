@@ -44,8 +44,8 @@ frontend/.env.local
 frontend/.env.*.local
 
 # Large Datasets, Archives and Generated Documents (Exclude from Git)
-datasets/
-data/
+/datasets/
+/data/
 *.zip
 *.tar.gz
 *.rar
