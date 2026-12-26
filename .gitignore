@@ -51,6 +51,7 @@ frontend/.env.*.local
 *.rar
 *.7z
 *.pdf
+PROJECT_AND_VIVA_GUIDE.md
 
 # Retain essential trained models (unignore model files)
 !models/disease_model.keras
