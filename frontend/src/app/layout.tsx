@@ -1,8 +1,30 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { FloatingNavbar } from "@/components/navigation/FloatingNavbar";
 import { Footer } from "@/components/Footer";
-import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["300", "400", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   themeColor: "#07120D",
@@ -134,7 +156,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="dark"
+      className={`dark ${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script
@@ -157,21 +179,19 @@ export default function RootLayout({
           className="pointer-events-none fixed inset-0 z-50 opacity-[0.025] bg-noise"
         />
 
-        <SmoothScrollProvider>
-          {/* Floating Pill Island Navigation */}
-          <FloatingNavbar />
+        {/* Floating Pill Island Navigation */}
+        <FloatingNavbar />
 
-          {/* Main page content */}
-          <main
-            id="main-content"
-            className="min-h-screen flex flex-col pt-16 md:pt-20 pb-20 md:pb-0"
-          >
-            {children}
-          </main>
+        {/* Main page content */}
+        <main
+          id="main-content"
+          className="min-h-screen flex flex-col pt-16 md:pt-20 pb-20 md:pb-0"
+        >
+          {children}
+        </main>
 
-          {/* Global Footer */}
-          <Footer />
-        </SmoothScrollProvider>
+        {/* Global Footer */}
+        <Footer />
       </body>
     </html>
   );

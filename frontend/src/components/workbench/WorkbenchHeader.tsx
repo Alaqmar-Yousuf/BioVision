@@ -30,7 +30,7 @@ export const WorkbenchHeader: React.FC<WorkbenchHeaderProps> = ({
         className="pointer-events-none absolute -top-32 right-0 w-[520px] h-[360px] rounded-full bg-[radial-gradient(circle,rgba(32,76,52,0.38)_0%,rgba(7,18,13,0)_70%)] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 pt-8 sm:pt-10 pb-10 sm:pb-12 space-y-6">
+      <div className="relative z-10 max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 pb-8 space-y-4">
         {/* Compact Breadcrumb + Session Readiness Strip (no duplicate navbar) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

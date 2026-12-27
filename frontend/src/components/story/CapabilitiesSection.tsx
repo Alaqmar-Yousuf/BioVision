@@ -53,16 +53,11 @@ export const CapabilitiesSection: React.FC = () => {
         {/* Top Editorial Asymmetrical Split with Herbarium Photograph */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end">
           <div className="lg:col-span-6 space-y-5">
-            <div className="flex items-center gap-3">
-              <span className="w-6 h-[1px] bg-[#4D8B12]" aria-hidden="true" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#355243]">
-                Core Platform Disciplines
-              </span>
-            </div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#4D8B12] font-semibold block">
+              Core Platform Disciplines
+            </span>
             <h2 className="font-display font-light text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.04] tracking-[-0.02em] text-[#0C1F17]">
-              <MaskLine>Built for Clarity</MaskLine>
-              <br />
-              <MaskLine className="italic text-[#2B533C]">From Leaf to Harvest.</MaskLine>
+              <MaskLine>Built for clarity from leaf to harvest.</MaskLine>
             </h2>
             <p className="font-sans text-base text-[#425B4F] max-w-xl leading-relaxed">
               Every prediction in BioVision pairs computer vision diagnostics with transparent

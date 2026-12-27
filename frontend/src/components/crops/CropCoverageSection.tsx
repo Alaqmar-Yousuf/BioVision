@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Search, X, ArrowUpRight, Sprout } from "lucide-react";
 import { CROPS_CATALOG, type DetailedCropInfo } from "@/data/crops_catalog";
@@ -40,15 +40,77 @@ function getBotanicalName(crop: DetailedCropInfo): string | null {
   return name.length > 0 ? name : null;
 }
 
+const VALID_CATEGORIES: Record<string, CategoryFilter> = {
+  all: "All",
+  fruit: "Fruit",
+  vegetable: "Vegetable",
+  grain: "Grain",
+};
+
+function parseStatusParam(val: string | null): StatusFilter {
+  if (val === "active" || val === "roadmap") return val;
+  return "all";
+}
+
+function parseCategoryParam(val: string | null): CategoryFilter {
+  if (!val) return "All";
+  return VALID_CATEGORIES[val.toLowerCase()] ?? "All";
+}
+
 export const CropCoverageSection: React.FC = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
 
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("All");
-  const [search, setSearch] = useState("");
+  const statusFilter = parseStatusParam(searchParams.get("status"));
+  const categoryFilter = parseCategoryParam(searchParams.get("category"));
+  const urlQuery = searchParams.get("q") ?? "";
+
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
+  const [search, setSearch] = useState(urlQuery);
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    setSearch(urlQuery);
+  }
+
   const [selectedCrop, setSelectedCrop] = useState<DetailedCropInfo | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  const buildFilterUrl = useCallback(
+    (nextStatus: StatusFilter, nextCategory: CategoryFilter, nextQuery: string) => {
+      const params = new URLSearchParams();
+      if (nextStatus !== "all") params.set("status", nextStatus);
+      if (nextCategory !== "All") params.set("category", nextCategory.toLowerCase());
+      const trimmed = nextQuery.trim();
+      if (trimmed) params.set("q", trimmed);
+      const qs = params.toString();
+      return qs ? `${pathname}?${qs}` : pathname;
+    },
+    [pathname]
+  );
+
+  // Debounced URL replace for search typing so keystrokes don't create history entries
+  useEffect(() => {
+    if (search.trim() === urlQuery.trim()) return;
+    const timer = setTimeout(() => {
+      router.replace(buildFilterUrl(statusFilter, categoryFilter, search), { scroll: false });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search, urlQuery, statusFilter, categoryFilter, router, buildFilterUrl]);
+
+  const handleStatusChange = (nextStatus: StatusFilter) => {
+    router.push(buildFilterUrl(nextStatus, categoryFilter, search), { scroll: false });
+  };
+
+  const handleCategoryChange = (nextCategory: CategoryFilter) => {
+    router.push(buildFilterUrl(statusFilter, nextCategory, search), { scroll: false });
+  };
+
+  const clearSearch = () => {
+    setSearch("");
+    router.replace(buildFilterUrl(statusFilter, categoryFilter, ""), { scroll: false });
+  };
 
   const filteredCrops = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -75,8 +137,7 @@ export const CropCoverageSection: React.FC = () => {
 
   const resetFilters = () => {
     setSearch("");
-    setStatusFilter("all");
-    setCategoryFilter("All");
+    router.push(pathname, { scroll: false });
   };
 
   const handleCardClick = (crop: DetailedCropInfo) => {
@@ -191,8 +252,8 @@ export const CropCoverageSection: React.FC = () => {
       <div className="flex-1 w-full py-10 sm:py-14 px-6 sm:px-10 lg:px-14 bg-[#F4F0E6] bg-cream-grain text-[#0C1F17]">
         <div className="relative z-10 max-w-[1400px] mx-auto space-y-10">
           {/* ================= SEARCH & FILTER TOOLBAR ================= */}
-          <div className="flex flex-col gap-5 pb-6 border-b border-[#0C1F17]/12">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col gap-3 sm:gap-5 pb-4 sm:pb-6 border-b border-[#0C1F17]/12">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             {/* Status Segmented Tabs + Category Chips */}
             <div className="flex flex-wrap items-center gap-3">
               {/* Status Filter */}
@@ -214,7 +275,7 @@ export const CropCoverageSection: React.FC = () => {
                       key={tab.id}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setStatusFilter(tab.id)}
+                      onClick={() => handleStatusChange(tab.id)}
                       className={`relative px-3.5 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap ${
                         isActive
                           ? "text-[#F4F0E6] font-semibold"
@@ -280,7 +341,7 @@ export const CropCoverageSection: React.FC = () => {
                       key={cat}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setCategoryFilter(cat)}
+                      onClick={() => handleCategoryChange(cat)}
                       className={`px-3.5 py-1.5 rounded-full font-mono text-[11px] transition-colors cursor-pointer border ${
                         isActive
                           ? "bg-[#B6F25B] text-[#0C1F17] border-[#4D8B12]/35 font-semibold"
@@ -308,7 +369,7 @@ export const CropCoverageSection: React.FC = () => {
               {search && (
                 <button
                   type="button"
-                  onClick={() => setSearch("")}
+                  onClick={clearSearch}
                   aria-label="Clear search query"
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#526B5D] hover:text-[#0C1F17] hover:bg-[#0C1F17]/5 transition-colors cursor-pointer"
                 >

@@ -14,8 +14,8 @@ export interface RevealProps extends HTMLMotionProps<"div"> {
 export const Reveal: React.FC<RevealProps> = ({
   children,
   delay = 0,
-  duration = 0.9,
-  yOffset = 48,
+  duration = 0.36,
+  yOffset = 14,
   className = "",
   ...props
 }) => {
@@ -35,7 +35,7 @@ export const Reveal: React.FC<RevealProps> = ({
         opacity: 1,
         y: 0,
       }}
-      viewport={{ once: true, margin: "-10% 0px" }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{
         duration,
         delay,

@@ -30,6 +30,7 @@ import { WorkbenchHeader } from "@/components/workbench/WorkbenchHeader";
 import { BioVisionMark } from "@/components/brand/BioVisionMark";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { CountUp } from "@/components/ui/CountUp";
+import { useAppStore } from "@/store/useAppStore";
 import type { YieldInputs, YieldResponse, FeatureSchema, YieldMetrics } from "@/types";
 
 interface YieldTabProps {
@@ -101,6 +102,7 @@ const logSliderToPest = (sliderVal: number) => {
 
 export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselectedCrop }) => {
   const prefersReducedMotion = useReducedMotion();
+  const serverStatus = useAppStore((s) => s.serverStatus);
   const [countries, setCountries] = useState<string[]>(defaultSchema.Area?.options || []);
   const [crops, setCrops] = useState<string[]>(defaultSchema.Item?.options || []);
   const [, startTransition] = useTransition();
@@ -201,14 +203,25 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
   const handleForecast = useCallback(async () => {
     if (!validateForm()) return;
 
+    if (serverStatus === "offline") {
+      setError(
+        "The BioVision inference backend is currently offline. Start the FastAPI service or retry once it is online."
+      );
+      return;
+    }
+
     setLoading(true);
     setError(null);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/forecast`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -220,11 +233,22 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
       setForecast(data);
       onYieldComplete?.(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to calculate yield forecast.");
+      if (err instanceof Error && err.name === "AbortError") {
+        setError(
+          "Forecast request timed out after 15 seconds. The backend may be waking up or unreachable. Please retry."
+        );
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to reach the BioVision forecast service."
+        );
+      }
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
-  }, [formData, onYieldComplete, validateForm]);
+  }, [formData, onYieldComplete, serverStatus, validateForm]);
 
   const activeCrop = forecast?.inputs?.Item || formData.Item;
   const cropBenchmark = REFERENCE_CROP_MEDIANS[activeCrop] || {
@@ -268,12 +292,45 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
         titleAccent="Forecasting."
         description="Estimate expected harvest yield across 26 FAO crops and 98 countries using historical rainfall, pesticide volume, and mean annual temperature."
         badge={
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1B14] border border-[#F4F1E8]/14 font-mono text-[11px] text-[#B1C2B6]">
-            <span className="w-2 h-2 rounded-full bg-[#34D399]" />
-            <span>
-              R² {modelMetrics?.test_r2 ? modelMetrics.test_r2.toFixed(4) : "0.9022"} &middot;{" "}
-              31,621 Records
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              role="group"
+              aria-label="Preferred yield unit"
+              className="inline-flex items-center gap-1 p-1 rounded-full bg-[#0B1B14] border border-[#F4F1E8]/14"
+            >
+              <button
+                type="button"
+                aria-pressed={displayUnit === "tonnes"}
+                onClick={() => setDisplayUnit("tonnes")}
+                className={`px-3 py-1 rounded-full text-[11px] font-mono transition-colors cursor-pointer focus-ring ${
+                  displayUnit === "tonnes"
+                    ? "bg-[#B6F25B] text-[#07120D] font-semibold"
+                    : "text-[#B1C2B6] hover:text-[#F4F1E8]"
+                }`}
+              >
+                tonnes/ha
+              </button>
+              <button
+                type="button"
+                aria-pressed={displayUnit === "hg"}
+                onClick={() => setDisplayUnit("hg")}
+                className={`px-3 py-1 rounded-full text-[11px] font-mono transition-colors cursor-pointer focus-ring ${
+                  displayUnit === "hg"
+                    ? "bg-[#B6F25B] text-[#07120D] font-semibold"
+                    : "text-[#B1C2B6] hover:text-[#F4F1E8]"
+                }`}
+              >
+                hg/ha
+              </button>
+            </div>
+
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1B14] border border-[#F4F1E8]/14 font-mono text-[11px] text-[#B1C2B6]">
+              <span className="w-2 h-2 rounded-full bg-[#34D399]" />
+              <span>
+                R² {modelMetrics?.test_r2 ? modelMetrics.test_r2.toFixed(4) : "0.9022"} &middot;{" "}
+                31,621 Records
+              </span>
+            </div>
           </div>
         }
       />
@@ -300,6 +357,22 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                   {countries.length} regions &middot; {crops.length} crops
                 </span>
               </div>
+
+              {serverStatus === "offline" && !error && (
+                <div
+                  role="status"
+                  className="p-3.5 rounded-xl bg-[#FDF0EE] border border-[#C64B3E]/30 flex items-start gap-2.5 text-xs text-[#8D2B22]"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#C64B3E]" />
+                  <div>
+                    <span className="font-semibold text-[#6F1E16]">Backend Offline: </span>
+                    <span>
+                      The inference service is currently unreachable. Forecasts will resume once
+                      the backend is online.
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {preselectedCrop && formData.Item === preselectedCrop && (
                 <div className="px-3.5 py-2 rounded-xl bg-[#E2F3D1] border border-[#3E7614]/25 font-mono text-[11px] text-[#28540D]">

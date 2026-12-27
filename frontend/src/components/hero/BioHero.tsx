@@ -33,7 +33,7 @@ export const BioHero: React.FC<BioHeroProps> = ({
   };
 
   return (
-    <section className="relative w-full bg-[#07120D] text-[#F4F1E8] overflow-hidden pt-10 md:pt-14 pb-16 md:pb-24 px-6 sm:px-10 lg:px-14">
+    <section className="relative w-full bg-[#07120D] text-[#F4F1E8] overflow-hidden pt-6 md:pt-10 pb-16 md:pb-24 px-6 sm:px-10 lg:px-14">
       {/* Quiet ambient forest depth gradient */}
       <div
         aria-hidden="true"
@@ -54,10 +54,10 @@ export const BioHero: React.FC<BioHeroProps> = ({
               initial={prefersReducedMotion ? undefined : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center gap-3"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B1B14] border border-[#B6F25B]/20"
             >
-              <span className="w-7 h-[1px] bg-[#B6F25B]" aria-hidden="true" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#B6F25B]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B6F25B]" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#B6F25B]">
                 BioVision &middot; Agricultural AI Platform
               </span>
             </motion.div>

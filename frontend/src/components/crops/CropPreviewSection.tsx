@@ -44,19 +44,15 @@ export const CropPreviewSection: React.FC = () => {
         {/* Compact Editorial Header + Link to Full /crops Directory */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="space-y-4 max-w-2xl">
-            <div className="flex items-center gap-3">
-              <span className="w-7 h-[1px] bg-[#3E6B2F]" aria-hidden="true" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#355243]">
-                The Agricultural Index
-              </span>
-            </div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#2D5E0D] font-semibold block">
+              The Agricultural Index
+            </span>
 
             <h2
               id="crop-preview-heading"
               className="font-display font-light text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.03] tracking-[-0.02em] text-[#0C1F17]"
             >
-              <MaskLine>Built Across</MaskLine>{" "}
-              <MaskLine className="italic text-[#274F39]">Major Food Crops.</MaskLine>
+              <MaskLine>Built across 27 major food crops.</MaskLine>
             </h2>
 
             <p className="font-sans text-[15px] sm:text-base text-[#415A4E] leading-relaxed">

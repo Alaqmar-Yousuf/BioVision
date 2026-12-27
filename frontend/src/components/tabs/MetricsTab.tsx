@@ -455,7 +455,7 @@ export const MetricsTab: React.FC = () => {
                     <BarChart
                       layout="vertical"
                       data={featureImportanceData}
-                      margin={{ top: 0, right: 24, left: 10, bottom: 0 }}
+                      margin={{ top: 4, right: 24, left: 8, bottom: 4 }}
                     >
                       <CartesianGrid stroke="rgba(12, 31, 23, 0.08)" horizontal={false} />
                       <XAxis
@@ -472,7 +472,8 @@ export const MetricsTab: React.FC = () => {
                         stroke="#0C1F17"
                         fontSize={10}
                         fontFamily="var(--font-jetbrains-mono)"
-                        width={130}
+                        width={168}
+                        tickMargin={10}
                       />
                       <Tooltip
                         cursor={{ fill: "rgba(12, 31, 23, 0.05)" }}
@@ -545,11 +546,11 @@ export const MetricsTab: React.FC = () => {
                     key={pair.rank}
                     className="p-3.5 rounded-xl bg-[#EAE4D6]/65 border border-[#0C1F17]/10 space-y-1 text-xs"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-                      <span className="text-[#0C1F17] font-semibold">
+                    <div className="flex items-start justify-between gap-3 font-mono">
+                      <span className="min-w-0 flex-1 text-[#0C1F17] font-semibold leading-snug">
                         {pair.true_class} &rarr; {pair.predicted_class}
                       </span>
-                      <span className="text-[#A24034] font-semibold tabular-nums">
+                      <span className="shrink-0 whitespace-nowrap text-[#A24034] font-semibold tabular-nums">
                         {pair.error_count} errors ({pair.rate})
                       </span>
                     </div>

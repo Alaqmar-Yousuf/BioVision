@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useId } from "react";
 import { ChevronDown, Search, Check, X } from "lucide-react";
 
 export interface SearchableSelectProps {
@@ -25,10 +25,15 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   className = "",
 }) => {
   const isLight = tone === "light";
+  const baseId = useId();
+  const listboxId = `${baseId}-listbox`;
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const filteredOptions = options.filter((opt) =>
     opt.toLowerCase().includes(search.toLowerCase())
@@ -37,7 +42,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    const timer = setTimeout(() => searchInputRef.current?.focus(), 50);
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 20);
 
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -46,35 +51,81 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       }
     };
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsOpen(false);
-        setSearch("");
-      }
-    };
-
     document.addEventListener("mousedown", handleClickOutside);
-    window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       clearTimeout(timer);
       document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
 
-  const handleSelect = (opt: string) => {
-    onChange(opt);
+  useEffect(() => {
+    if (!isOpen) return;
+    optionRefs.current[highlightedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [highlightedIndex, isOpen]);
+
+  const openDropdown = () => {
+    if (disabled) return;
+    const selectedIdx = options.indexOf(value);
+    setHighlightedIndex(selectedIdx >= 0 ? selectedIdx : 0);
+    setIsOpen(true);
+  };
+
+  const closeDropdown = (restoreFocus = false) => {
     setIsOpen(false);
     setSearch("");
+    if (restoreFocus) {
+      requestAnimationFrame(() => triggerRef.current?.focus());
+    }
+  };
+
+  const handleSelect = (opt: string) => {
+    onChange(opt);
+    closeDropdown(true);
   };
 
   const handleToggle = () => {
-    setIsOpen((prev) => {
-      if (prev) setSearch("");
-      return !prev;
-    });
+    if (isOpen) {
+      closeDropdown(false);
+    } else {
+      openDropdown();
+    }
   };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isOpen) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        openDropdown();
+      }
+      return;
+    }
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeDropdown(true);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (filteredOptions.length === 0) return;
+      setHighlightedIndex((prev) => (prev + 1) % filteredOptions.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filteredOptions.length === 0) return;
+      setHighlightedIndex(
+        (prev) => (prev - 1 + filteredOptions.length) % filteredOptions.length
+      );
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const target = filteredOptions[highlightedIndex];
+      if (target) {
+        handleSelect(target);
+      }
+    }
+  };
+
+  const activeDescendantId =
+    isOpen && filteredOptions[highlightedIndex]
+      ? `${listboxId}-opt-${highlightedIndex}`
+      : undefined;
 
   return (
     <div ref={containerRef} className={`relative space-y-1.5 ${className}`}>
@@ -88,11 +139,14 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
       {/* Select Trigger */}
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={handleToggle}
+        onKeyDown={handleKeyDown}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
+        aria-controls={isOpen ? listboxId : undefined}
         className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-colors cursor-pointer focus-ring disabled:opacity-50 disabled:cursor-not-allowed ${
           isLight
             ? "bg-[#F4F0E6] border-[#0C1F17]/15 hover:border-[#2D5E0D]/55"
@@ -128,7 +182,9 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       {/* Dropdown Popover */}
       {isOpen && (
         <div
+          id={listboxId}
           role="listbox"
+          aria-label={label}
           className={`absolute top-full left-0 right-0 z-50 mt-1.5 rounded-xl border overflow-hidden p-2 space-y-2 select-none ${
             isLight
               ? "bg-[#FAF7F0] border-[#0C1F17]/18 shadow-[0_24px_60px_rgba(12,31,23,0.22)]"
@@ -146,7 +202,12 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               ref={searchInputRef}
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setHighlightedIndex(0);
+              }}
+              onKeyDown={handleKeyDown}
+              aria-activedescendant={activeDescendantId}
               placeholder="Search..."
               className={`w-full pl-8 pr-7 py-2 rounded-lg border text-xs focus:outline-none font-mono ${
                 isLight
@@ -157,7 +218,11 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                  setSearch("");
+                  setHighlightedIndex(0);
+                  searchInputRef.current?.focus();
+                }}
                 aria-label="Clear search"
                 className={`absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer ${
                   isLight ? "text-[#526B5D] hover:text-[#0C1F17]" : "text-[#8EA496] hover:text-[#F4F1E8]"
@@ -171,20 +236,30 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           {/* Options list */}
           <div className="max-h-56 overflow-y-auto space-y-0.5 pr-1">
             {filteredOptions.length > 0 ? (
-              filteredOptions.map((opt) => {
+              filteredOptions.map((opt, idx) => {
                 const isSelected = opt === value;
+                const isHighlighted = idx === highlightedIndex;
                 return (
                   <button
                     key={opt}
+                    id={`${listboxId}-opt-${idx}`}
+                    ref={(el) => {
+                      optionRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="option"
                     aria-selected={isSelected}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
                     onClick={() => handleSelect(opt)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-sans text-left transition-colors cursor-pointer ${
                       isSelected
                         ? isLight
                           ? "bg-[#B6F25B]/40 text-[#0C1F17] font-semibold"
                           : "bg-[#B6F25B]/15 text-[#B6F25B] font-semibold"
+                        : isHighlighted
+                        ? isLight
+                          ? "bg-[#EAE4D6] text-[#0C1F17]"
+                          : "bg-[#F4F1E8]/[0.08] text-[#F4F1E8]"
                         : isLight
                         ? "text-[#355243] hover:bg-[#EAE4D6] hover:text-[#0C1F17]"
                         : "text-[#B1C2B6] hover:bg-[#F4F1E8]/[0.05] hover:text-[#F4F1E8]"

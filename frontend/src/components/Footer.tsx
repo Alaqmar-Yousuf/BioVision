@@ -11,7 +11,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="w-full border-t border-[rgba(182,242,91,0.1)] bg-[#050E0A] text-[#B1C2B6] pt-14 pb-12 px-6 sm:px-10 lg:px-14 relative z-10 print:hidden">
+    <footer className="w-full border-t border-[rgba(182,242,91,0.1)] bg-[#050E0A] text-[#B1C2B6] pt-14 pb-24 md:pb-12 px-6 sm:px-10 lg:px-14 relative z-10 print:hidden">
       <div className="max-w-[1380px] mx-auto space-y-10">
         {/* Top Row: Brand Identity & Route Navigation */}
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-10">

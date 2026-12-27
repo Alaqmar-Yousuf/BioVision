@@ -81,7 +81,6 @@ export const CropDetailDialog: React.FC<CropDetailDialogProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="crop-dialog-title"
-          data-lenis-prevent
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 select-none"
         >
           {/* Backdrop Blur Overlay */}
@@ -156,10 +155,7 @@ export const CropDetailDialog: React.FC<CropDetailDialogProps> = ({
             </div>
 
             {/* Modal Scrollable Body */}
-            <div
-              data-lenis-prevent
-              className="p-6 sm:p-8 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6"
-            >
+            <div className="p-6 sm:p-8 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6">
               {!isRoadmap ? (
                 <>
                   <div className="flex items-center justify-between text-xs font-mono text-[#A7B5A0] pb-2 border-b border-white/[0.06]">

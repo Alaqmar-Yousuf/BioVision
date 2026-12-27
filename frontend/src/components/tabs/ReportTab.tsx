@@ -531,7 +531,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
       >
         {/* Sample Preview Banner */}
         {isSampleMode && (
-          <div className="p-3.5 rounded-xl bg-[#FFF4DC] border border-[#D49724]/40 flex items-center gap-2.5 text-xs font-mono text-[#6B470D]">
+          <div className="p-3.5 rounded-xl bg-[#FFF4DC] border border-[#D49724]/40 flex items-center gap-2.5 text-xs font-mono text-[#6B470D] print:break-inside-avoid">
             <Info className="w-4 h-4 shrink-0 text-[#B98220]" />
             <span>
               <strong>Sample Preview:</strong> Showing illustrative Potato Early Blight data,
@@ -541,7 +541,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         )}
 
         {/* Document Letterhead */}
-        <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-8 border-b border-[#0C1F17]/15">
+        <header className="print-keep flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-8 border-b border-[#0C1F17]/15 print:break-inside-avoid print:pb-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#3E7614]" />
@@ -573,7 +573,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         </header>
 
         {/* 01. Specimen & Grad-CAM */}
-        <section className="space-y-4">
+        <section className="space-y-4 print:break-inside-avoid">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
             <span>01 &middot; Specimen &amp; Saliency Overview</span>
             <span className="text-[#5B7266] font-normal">EfficientNet-B0 · top_conv</span>
@@ -615,7 +615,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         </section>
 
         {/* 02. Top-3 Differential Table */}
-        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12">
+        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12 print:break-inside-avoid">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
             02 &middot; Top-3 Vision Predictions
           </div>
@@ -661,7 +661,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         </section>
 
         {/* 03. Quantitative Yield Synthesis */}
-        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12">
+        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12 print:break-inside-avoid">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
               03 &middot; Harvest Forecast &amp; Illustrative Disease Scenario
@@ -773,7 +773,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         </section>
 
         {/* 04. Pathogen Reference Profile & General Management Guidance */}
-        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12">
+        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12 print:break-inside-avoid">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
               04 &middot; General Pathogen Reference &amp; Considerations
@@ -849,7 +849,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         </section>
 
         {/* 05. Recorded FAO Model Inputs */}
-        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12">
+        <section className="space-y-4 pt-6 border-t border-[#0C1F17]/12 print:break-inside-avoid">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
             05 &middot; Yield Model Input Parameters
           </div>
@@ -881,7 +881,7 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         </section>
 
         {/* Disclaimer + QR Verification Footer */}
-        <footer className="pt-6 border-t border-[#0C1F17]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 text-[11px] text-[#526B5D] font-sans">
+        <footer className="print-keep pt-6 border-t border-[#0C1F17]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 text-[11px] text-[#526B5D] font-sans print:break-inside-avoid">
           <div className="space-y-2 max-w-2xl">
             <p className="leading-relaxed">
               <strong className="text-[#0C1F17]">Disclaimer:</strong> BioVision is a

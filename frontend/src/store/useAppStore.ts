@@ -10,12 +10,15 @@ if (typeof window !== "undefined") {
   }
 }
 
+export type ServerStatus = "ready" | "waking" | "offline";
+
 export interface AppState {
   diagnosisData: DiagnosisResponse | null;
   originalImagePreview: string | null;
   yieldData: YieldResponse | null;
   preselectedCrop: string | null;
   hasHydrated: boolean;
+  serverStatus: ServerStatus;
 
   setDiagnosis: (
     data: DiagnosisResponse | null,
@@ -24,6 +27,7 @@ export interface AppState {
   setYield: (data: YieldResponse | null) => void;
   setPreselectedCrop: (crop: string | null) => void;
   setHasHydrated: (hydrated: boolean) => void;
+  setServerStatus: (status: ServerStatus) => void;
   clearDiagnosis: () => void;
   clearYield: () => void;
   clearAll: () => void;
@@ -60,6 +64,7 @@ export const useAppStore = create<AppState>()((set) => ({
   yieldData: null,
   preselectedCrop: null,
   hasHydrated: true,
+  serverStatus: "waking",
 
   setDiagnosis: (data, imagePreview = null) => {
     let faoCrop: string | null = null;
@@ -80,6 +85,8 @@ export const useAppStore = create<AppState>()((set) => ({
   setPreselectedCrop: (crop) => set({ preselectedCrop: crop }),
 
   setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
+
+  setServerStatus: (serverStatus) => set({ serverStatus }),
 
   clearDiagnosis: () =>
     set({
