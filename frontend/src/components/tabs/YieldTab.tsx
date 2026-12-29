@@ -335,17 +335,17 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
         }
       />
 
-      {/* Natural Cream Editorial Workspace */}
-      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-10 sm:py-14 px-6 sm:px-10 lg:px-14">
+      {/* Natural Cream Ledger + Dark Projection Console */}
+      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-8 sm:py-12 px-6 sm:px-10 lg:px-14">
         <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT (6 Cols): Structured Parameter Form */}
+          {/* LEFT (6 Cols): Structured Paper Control Ledger */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleForecast();
             }}
             noValidate
-            className="lg:col-span-6 rounded-[24px] p-6 sm:p-8 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-7 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]"
+            className="lg:col-span-6 rounded-xl p-6 sm:p-8 bg-[#FCFBF7] border border-[#0C1F17]/14 space-y-7"
           >
             {/* Group 1: Geography & Crop */}
             <div className="space-y-4">
@@ -672,7 +672,7 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-6 rounded-full bg-[#0C1F17] hover:bg-[#193B2C] disabled:opacity-60 text-[#F4F0E6] text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer focus-ring shadow-[0_14px_30px_-14px_rgba(12,31,23,0.45)]"
+              className="w-full min-h-[44px] py-3.5 px-6 rounded-sm bg-[#050D09] hover:bg-[#193B2C] disabled:opacity-60 text-[#FCFBF7] font-mono text-xs uppercase tracking-[0.12em] font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer focus-ring"
             >
               {loading ? (
                 <>
@@ -688,33 +688,33 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
             </button>
           </form>
 
-          {/* RIGHT (6 Cols): Result Sheet or Standby */}
+          {/* RIGHT (6 Cols): Dark Forest Projection Console */}
           <div className="lg:col-span-6 space-y-5">
             {loading ? (
               <div
-                className="rounded-[24px] p-8 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-6 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]"
+                className="rounded-xl p-8 bg-[#050D09] text-[#FCFBF7] border border-[#0C1F17] space-y-6"
                 role="status"
                 aria-live="polite"
               >
-                <div className="flex items-center gap-3 pb-4 border-b border-[#0C1F17]/10">
-                  <BioVisionMark size={28} variant="light" className="animate-pulse" />
+                <div className="flex items-center gap-3 pb-4 border-b border-[#FCFBF7]/12">
+                  <BioVisionMark size={28} variant="dark" className="animate-pulse" />
                   <div className="space-y-0.5">
-                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#B6F25B] font-semibold">
                       UN FAOSTAT Yield Regression
                     </div>
-                    <p className="font-mono text-xs text-[#0C1F17]">
+                    <p className="font-mono text-xs text-[#FCFBF7]">
                       Computing forecast for {formData.Item} ({formData.Area})...
                     </p>
                   </div>
                 </div>
-                <div className="h-4 w-32 rounded bg-[#0C1F17]/8 animate-pulse" />
-                <div className="h-16 w-2/3 rounded-xl bg-[#0C1F17]/10 animate-pulse" />
-                <div className="h-48 w-full rounded-2xl bg-[#0C1F17]/6 animate-pulse" />
+                <div className="h-4 w-32 rounded bg-[#FCFBF7]/10 animate-pulse" />
+                <div className="h-16 w-2/3 rounded-lg bg-[#FCFBF7]/12 animate-pulse" />
+                <div className="h-48 w-full rounded-lg bg-[#0B1B14] animate-pulse" />
               </div>
             ) : error ? (
               <div
                 role="alert"
-                className="rounded-[24px] p-8 text-center space-y-4 border border-[#C64B3E]/35 bg-[#FDF0EE]"
+                className="rounded-xl p-8 text-center space-y-4 border border-[#C64B3E]/40 bg-[#FDF0EE]"
               >
                 <div className="w-12 h-12 rounded-full bg-[#C64B3E]/12 text-[#C64B3E] flex items-center justify-center mx-auto">
                   <AlertCircle className="w-6 h-6" />
@@ -726,7 +726,7 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                 <button
                   type="button"
                   onClick={() => handleForecast()}
-                  className="px-5 py-2 rounded-full bg-[#C64B3E] text-white font-mono text-xs uppercase tracking-wider cursor-pointer"
+                  className="px-5 py-2.5 min-h-[44px] rounded-full bg-[#C64B3E] text-white font-mono text-xs uppercase tracking-wider cursor-pointer"
                 >
                   Retry Forecast
                 </button>
@@ -735,27 +735,27 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-[24px] p-6 sm:p-8 bg-[#FAF7F0] text-[#0C1F17] border border-[#0C1F17]/12 shadow-[0_20px_50px_-24px_rgba(12,31,23,0.28)] space-y-7"
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="rounded-xl p-6 sm:p-8 bg-[#050D09] text-[#FCFBF7] border border-[#0C1F17] space-y-7"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#0C1F17]/12">
+                <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#FCFBF7]/12">
                   <div className="space-y-1">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#B6F25B] font-semibold">
                       {forecast.inputs.Area} &middot; {forecast.inputs.Item}
                     </span>
-                    <h2 className="font-display font-light text-2xl sm:text-3xl text-[#0C1F17]">
+                    <h2 className="font-display font-light text-2xl sm:text-3xl text-[#FCFBF7]">
                       Projected Harvest Yield
                     </h2>
                   </div>
 
-                  <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#EAE4D6] border border-[#0C1F17]/10">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#0B1B14] border border-[#FCFBF7]/14">
                     <button
                       type="button"
                       onClick={() => setDisplayUnit("tonnes")}
                       className={`px-3 py-1 rounded-full text-[10px] font-mono transition-colors cursor-pointer ${
                         displayUnit === "tonnes"
-                          ? "bg-[#0C1F17] text-[#F4F0E6] font-semibold"
-                          : "text-[#415A4E]"
+                          ? "bg-[#B6F25B] text-[#050D09] font-semibold"
+                          : "text-[#B1C2B6] hover:text-[#FCFBF7]"
                       }`}
                     >
                       t/ha
@@ -765,8 +765,8 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                       onClick={() => setDisplayUnit("hg")}
                       className={`px-3 py-1 rounded-full text-[10px] font-mono transition-colors cursor-pointer ${
                         displayUnit === "hg"
-                          ? "bg-[#0C1F17] text-[#F4F0E6] font-semibold"
-                          : "text-[#415A4E]"
+                          ? "bg-[#B6F25B] text-[#050D09] font-semibold"
+                          : "text-[#B1C2B6] hover:text-[#FCFBF7]"
                       }`}
                     >
                       hg/ha
@@ -775,24 +775,28 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="font-display font-light text-5xl sm:text-6xl text-[#0C1F17] tracking-tight tabular-nums">
+                  <div className="font-display font-light text-5xl sm:text-6xl text-[#FCFBF7] tracking-tight tabular-nums">
                     {displayUnit === "tonnes" ? (
                       <CountUp
+                        key="tonnes"
                         end={forecast.predicted_yield_tonnes_ha}
                         decimals={2}
                         suffix=" t/ha"
+                        className="font-display"
                       />
                     ) : (
                       <CountUp
+                        key="hg"
                         end={forecast.predicted_yield_hg_ha}
                         decimals={0}
                         suffix=" hg/ha"
+                        className="font-display"
                       />
                     )}
                   </div>
-                  <p className="font-mono text-xs text-[#4B6356]">
+                  <p className="font-mono text-xs text-[#B1C2B6]">
                     Equivalent:{" "}
-                    <strong className="text-[#0C1F17]">
+                    <strong className="text-[#FCFBF7]">
                       {displayUnit === "tonnes"
                         ? `${forecast.predicted_yield_hg_ha.toLocaleString()} hg/ha`
                         : `${forecast.predicted_yield_tonnes_ha.toFixed(2)} t/ha`}
@@ -800,7 +804,7 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                     &middot;{" "}
                     <span
                       className={`font-semibold ${
-                        deltaPct >= 0 ? "text-[#2D5E0D]" : "text-[#A24034]"
+                        deltaPct >= 0 ? "text-[#B6F25B]" : "text-[#E9AE3D]"
                       }`}
                     >
                       {deltaPct >= 0 ? `+${deltaPct.toFixed(1)}%` : `${deltaPct.toFixed(1)}%`} vs
@@ -809,10 +813,10 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#EAE4D6]/65 border border-[#0C1F17]/10 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#415A4E]">
+                <div className="p-4 sm:p-5 rounded-lg bg-[#0B1B14] border border-[#FCFBF7]/10 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B1C2B6]">
                     <span>Comparison vs. Reference Crop Median</span>
-                    <span>{displayUnit}</span>
+                    <span className="text-[#B6F25B]">{displayUnit}</span>
                   </div>
 
                   <div className="w-full h-44">
@@ -823,10 +827,10 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                           layout="vertical"
                           margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
                         >
-                          <CartesianGrid stroke="rgba(12,31,23,0.08)" horizontal={false} />
+                          <CartesianGrid stroke="rgba(252,251,247,0.08)" horizontal={false} />
                           <XAxis
                             type="number"
-                            stroke="#526B5D"
+                            stroke="#8EA496"
                             fontSize={10}
                             fontFamily="var(--font-jetbrains-mono)"
                             tickFormatter={(v) =>
@@ -836,18 +840,18 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                           <YAxis
                             type="category"
                             dataKey="label"
-                            stroke="#0C1F17"
+                            stroke="#FCFBF7"
                             fontSize={11}
                             width={82}
                             fontFamily="var(--font-jetbrains-mono)"
                           />
                           <Tooltip
-                            cursor={{ fill: "rgba(12,31,23,0.05)" }}
+                            cursor={{ fill: "rgba(252,251,247,0.05)" }}
                             content={({ active, payload }) => {
                               if (!active || !payload?.length) return null;
                               const d = payload[0]?.payload;
                               return (
-                                <div className="px-3 py-2 rounded-lg bg-[#0C1F17] text-[#F4F0E6] font-mono text-xs shadow-lg">
+                                <div className="px-3 py-2 rounded-lg bg-[#050D09] border border-[#B6F25B]/30 text-[#FCFBF7] font-mono text-xs shadow-lg">
                                   {d.label}:{" "}
                                   <span className="text-[#B6F25B] font-semibold">
                                     {Number(d.value).toLocaleString()} {displayUnit}
@@ -856,11 +860,11 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                               );
                             }}
                           />
-                          <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={28}>
+                          <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={28}>
                             {comparisonData.map((entry, idx) => (
                               <Cell
                                 key={entry.label}
-                                fill={idx === 0 ? "#2D5E0D" : "rgba(12,31,23,0.28)"}
+                                fill={idx === 0 ? "#B6F25B" : "rgba(252,251,247,0.28)"}
                               />
                             ))}
                           </Bar>
@@ -870,10 +874,10 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#EAE4D6]/80 border border-[#0C1F17]/10 flex items-start gap-3 text-xs text-[#355243]">
-                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#3B7012]" />
+                <div className="p-4 rounded-lg bg-[#0B1B14] border border-[#FCFBF7]/10 flex items-start gap-3 text-xs text-[#B1C2B6]">
+                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#B6F25B]" />
                   <p className="leading-relaxed">
-                    <strong className="text-[#0C1F17]">Model scope &amp; limitations:</strong>{" "}
+                    <strong className="text-[#FCFBF7]">Model scope &amp; limitations:</strong>{" "}
                     Estimates derive from a Random Forest regressor trained on 31,621 historical
                     UN FAOSTAT records (1990–2013; test MAE{" "}
                     {modelMetrics?.test_mae
@@ -886,43 +890,50 @@ export const YieldTab: React.FC<YieldTabProps> = ({ onYieldComplete, preselected
 
                 <Link
                   href="/reports"
-                  className="w-full py-3 px-4 rounded-full bg-[#0C1F17] hover:bg-[#193B2C] text-[#F4F0E6] text-xs font-mono uppercase tracking-[0.1em] font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-3.5 px-4 min-h-[44px] rounded-sm bg-[#B6F25B] hover:bg-[#c8f77e] text-[#050D09] text-xs font-mono uppercase tracking-[0.12em] font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[#B6F25B]" />
+                  <FileText className="w-3.5 h-3.5" />
                   <span>Combine in Agronomic Report</span>
                 </Link>
               </motion.div>
             ) : (
-              <div className="rounded-[24px] p-8 sm:p-12 bg-[#FAF7F0] border border-dashed border-[#0C1F17]/20 text-center flex flex-col items-center justify-center space-y-6 min-h-[380px]">
-                <div className="w-14 h-14 rounded-2xl bg-[#EAE4D6] border border-[#0C1F17]/10 flex items-center justify-center text-[#2D5E0D]">
-                  <BarChart2 className="w-6 h-6" />
-                </div>
-                <div className="space-y-2 max-w-sm">
-                  <h2 className="font-display text-2xl sm:text-3xl font-light text-[#0C1F17]">
-                    Ready to Forecast
-                  </h2>
-                  <p className="font-sans text-sm text-[#4B6356] leading-relaxed">
-                    Select a country, FAO crop, and agro-climatic parameters to generate a yield
-                    estimate in both tonnes/ha and hg/ha.
-                  </p>
+              <div className="rounded-xl p-8 sm:p-10 bg-[#050D09] text-[#FCFBF7] border border-[#0C1F17] flex flex-col justify-between space-y-8 min-h-[400px]">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#8EA496]">
+                  <span className="text-[#B6F25B]">Projection Console &middot; Standby</span>
+                  <span>UN FAOSTAT</span>
                 </div>
 
-                <div className="w-full grid grid-cols-3 gap-3 pt-4 border-t border-[#0C1F17]/10 font-mono text-left">
-                  <div className="p-3 rounded-xl bg-[#EAE4D6]/75 border border-[#0C1F17]/10 space-y-1">
-                    <span className="text-[9px] text-[#5B7266] uppercase block">Estimator</span>
-                    <span className="text-xs text-[#0C1F17] font-semibold block">
+                <div className="my-auto text-center flex flex-col items-center space-y-4">
+                  <div className="w-12 h-12 rounded-full border border-[#B6F25B]/35 bg-[#0B1B14] flex items-center justify-center text-[#B6F25B]">
+                    <BarChart2 className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-2 max-w-sm">
+                    <h2 className="font-display text-2xl sm:text-3xl font-light text-[#FCFBF7]">
+                      Ready to Forecast
+                    </h2>
+                    <p className="font-sans text-sm text-[#B1C2B6] leading-relaxed">
+                      Configure a region, FAO crop, and agro-climatic inputs to generate a
+                      harvest projection in tonnes/ha and hg/ha.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-[#FCFBF7]/12 font-mono text-left">
+                  <div className="p-3 rounded-lg bg-[#0B1B14] border border-[#FCFBF7]/10 space-y-1 min-w-0">
+                    <span className="text-[9px] text-[#8EA496] uppercase block">Estimator</span>
+                    <span className="text-xs text-[#FCFBF7] font-semibold block truncate">
                       RandomForest
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#EAE4D6]/75 border border-[#0C1F17]/10 space-y-1">
-                    <span className="text-[9px] text-[#5B7266] uppercase block">Test R²</span>
-                    <span className="text-xs text-[#2D5E0D] font-semibold block tabular-nums">
+                  <div className="p-3 rounded-lg bg-[#0B1B14] border border-[#FCFBF7]/10 space-y-1 min-w-0">
+                    <span className="text-[9px] text-[#8EA496] uppercase block">Test R²</span>
+                    <span className="text-xs text-[#B6F25B] font-semibold block tabular-nums">
                       {modelMetrics?.test_r2 ? modelMetrics.test_r2.toFixed(4) : "0.9022"}
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#EAE4D6]/75 border border-[#0C1F17]/10 space-y-1">
-                    <span className="text-[9px] text-[#5B7266] uppercase block">Training</span>
-                    <span className="text-xs text-[#0C1F17] font-semibold block tabular-nums">
+                  <div className="p-3 rounded-lg bg-[#0B1B14] border border-[#FCFBF7]/10 space-y-1 min-w-0">
+                    <span className="text-[9px] text-[#8EA496] uppercase block">Training</span>
+                    <span className="text-xs text-[#FCFBF7] font-semibold block tabular-nums">
                       31,621 rows
                     </span>
                   </div>

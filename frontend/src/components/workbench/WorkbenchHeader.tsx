@@ -23,7 +23,7 @@ export const WorkbenchHeader: React.FC<WorkbenchHeaderProps> = ({
   const yieldData = useAppStore((s) => s.yieldData);
 
   return (
-    <header className="relative w-full bg-[#07120D] text-[#F4F1E8] overflow-hidden border-b border-[#F4F1E8]/10">
+    <header className="relative w-full bg-[#050D09] text-[#FCFBF7] overflow-hidden border-b border-[#FCFBF7]/10">
       {/* Subtle forest depth glow matching BioHero */}
       <div
         aria-hidden="true"

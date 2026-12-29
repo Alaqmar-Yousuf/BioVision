@@ -39,16 +39,16 @@ BioVision uses a decoupled client-server architecture separating the **Next.js 1
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│                 Next.js 16.4.6 Frontend (React 19, Tailwind v4)              │
+│           Next.js 16.4.6 Frontend (React 19, Tailwind v4, next/font)       │
 │                                                                              │
-│  /            Editorial Overview (BioHero, Capabilities, Pipeline Story)     │
-│  /crops       27-Crop Photographic Directory (Search, Filters, Portal Modal) │
-│  /diagnosis   Leaf Specimen Upload, Top-3 Softmax & Grad-CAM Inspector       │
-│  /forecast    UN FAOSTAT Yield Forecaster (98 Countries x 26 Crops)          │
-│  /reports     Combined Printable Assessment Dossier & Scenario Builder       │
-│  /metrics     Empirical Benchmarks, Learning Curves & 62x62 Confusion Matrix │
+│  /            Immersive Botanical Editorial Hero, Capabilities & 4-Stage Tab │
+│  /crops       27-Crop Directory (URL-Synced Search/Filters, Portal Modal)    │
+│  /diagnosis   Optical Lab: Upload, 3 Real Sample Specimens & Grad-CAM Slider │
+│  /forecast    Projection Console (98 Countries x 26 Crops, Offline/Timeout)  │
+│  /reports     Archival Printable Dossier, Sample Preview & Scenario Builder  │
+│  /metrics     Empirical Benchmarks, Dark Trajectory & 62x62 Confusion Matrix │
 │                                                                              │
-│  State: In-memory Zustand store (shared across routes, resets on reload)     │
+│  State: In-memory Zustand store (diagnosis, yield, shared API health status) │
 └──────────────────────────────────────┬───────────────────────────────────────┘
                                        │ HTTP REST (JSON / Multipart FormData)
                                        ▼
@@ -117,13 +117,13 @@ ai-project/
 │   ├── Dockerfile                   # Container image specification
 │   └── Procfile                     # Cloud ASGI process entry point
 ├── frontend/
-│   ├── public/                      # Optimized crop photography, hero images, sample leaves
+│   ├── public/                      # Crop photography, editorial hero, real sample leaves, OG image
 │   └── src/
 │       ├── app/                     # App Router pages (/, /crops, /diagnosis, /forecast, /reports, /metrics)
 │       ├── components/              # Modular UI (brand, crops, hero, metrics, motion, navigation, story, tabs, ui, workbench)
 │       ├── config/                  # API URL resolution & offline fallback schema.json
 │       ├── data/                    # Crop catalog, image map, class_names.json, training benchmark JSONs
-│       ├── store/useAppStore.ts     # In-memory Zustand cross-route state
+│       ├── store/useAppStore.ts     # In-memory Zustand cross-route state & shared API health status
 │       └── types/index.ts           # Shared TypeScript interfaces
 ├── models/
 │   ├── disease_model.keras          # Serialized EfficientNetB0 model (~29.8 MB)
@@ -180,11 +180,11 @@ For a production build and server:
 
 ```bash
 cd frontend
-npx next build --webpack
-npx next start -H 127.0.0.1 -p 3000
+npm run build
+npm run start
 ```
 
-Open `http://127.0.0.1:3000` in your browser. By default, `frontend/src/config/api.ts` connects to `http://127.0.0.1:8000` (override via `NEXT_PUBLIC_API_URL` in `frontend/.env.local`).
+Open `http://localhost:3000` in your browser. By default, `frontend/src/config/api.ts` connects to `http://localhost:8000` (override via `NEXT_PUBLIC_API_URL` in `frontend/.env.local`).
 
 ### 3. Docker Deployment (Backend)
 

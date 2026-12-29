@@ -215,10 +215,10 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
         description="Upload a clear leaf specimen for EfficientNet-B0 classification across 62 botanical disease classes with Grad-CAM saliency attribution."
       />
 
-      {/* Natural Cream Editorial Workspace */}
-      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-10 sm:py-14 px-6 sm:px-10 lg:px-14">
-        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT (5 Cols): Specimen Upload & Preview */}
+      {/* Natural Cream & Dark Optical Laboratory Workspace */}
+      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-8 sm:py-12 px-6 sm:px-10 lg:px-14">
+        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+          {/* LEFT (5 Cols): Specimen Intake & Archival Filmstrip */}
           <div className="lg:col-span-5 space-y-5">
             <div
               onDragOver={(e) => {
@@ -233,33 +233,33 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                   validateAndSetFile(e.dataTransfer.files[0]);
                 }
               }}
-              className={`relative rounded-[24px] border transition-all duration-300 p-5 sm:p-6 flex flex-col items-center justify-center text-center min-h-[380px] select-none shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)] ${
+              className={`relative rounded-xl border transition-colors p-5 sm:p-6 flex flex-col items-center justify-center text-center min-h-[340px] select-none ${
                 isDragOver
-                  ? "border-[#3E7614] bg-[#E8F2DA]"
-                  : "border-dashed border-[#0C1F17]/22 bg-[#FAF7F0] hover:border-[#2D5E0D]/55"
+                  ? "border-[#2D5E0D] bg-[#E8F2DA]"
+                  : "border-[#0C1F17]/15 bg-[#FCFBF7]"
               }`}
             >
               {/* Subtle botanical viewfinder corners */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-4 left-4 w-3.5 h-3.5 border-t border-l border-[#3E7614]/55 rounded-tl-sm"
+                className="pointer-events-none absolute top-3.5 left-3.5 w-3 h-3 border-t border-l border-[#2D5E0D]/45"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-4 right-4 w-3.5 h-3.5 border-t border-r border-[#3E7614]/55 rounded-tr-sm"
+                className="pointer-events-none absolute top-3.5 right-3.5 w-3 h-3 border-t border-r border-[#2D5E0D]/45"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-4 left-4 w-3.5 h-3.5 border-b border-l border-[#3E7614]/40 rounded-bl-sm"
+                className="pointer-events-none absolute bottom-3.5 left-3.5 w-3 h-3 border-b border-l border-[#2D5E0D]/45"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-4 right-4 w-3.5 h-3.5 border-b border-r border-[#3E7614]/40 rounded-br-sm"
+                className="pointer-events-none absolute bottom-3.5 right-3.5 w-3 h-3 border-b border-r border-[#2D5E0D]/45"
               />
 
               {preview ? (
-                <div className="w-full space-y-4">
-                  <div className="relative w-full aspect-[4/3] rounded-[16px] overflow-hidden border border-[#0C1F17]/14 bg-[#07120D]">
+                <div className="w-full space-y-3.5">
+                  <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden border border-[#0C1F17]/15 bg-[#050D09]">
                     <Image
                       src={preview}
                       alt="Uploaded leaf specimen preview"
@@ -270,7 +270,7 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
 
                     {/* Subtle optical analysis sweep while processing */}
                     {loading && !prefersReducedMotion && (
-                      <div className="absolute inset-0 pointer-events-none bg-[#07120D]/25">
+                      <div className="absolute inset-0 pointer-events-none bg-[#050D09]/30">
                         <motion.div
                           animate={{ top: ["0%", "96%", "0%"] }}
                           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
@@ -281,26 +281,38 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                   </div>
 
                   {file && (
-                    <div className="flex items-center justify-between gap-3 px-1 font-mono text-[11px] text-[#4B6356]">
-                      <span className="truncate text-[#0C1F17] font-medium">{file.name}</span>
-                      <span className="shrink-0 tabular-nums">
-                        {(file.size / 1024).toFixed(0)} KB
-                      </span>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#0C1F17]/10 text-left font-mono text-[10px]">
+                      <div className="min-w-0">
+                        <span className="text-[#5B7266] uppercase block">Specimen</span>
+                        <span className="truncate block text-[#0C1F17] font-semibold">
+                          {file.name}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#5B7266] uppercase block">Payload</span>
+                        <span className="text-[#0C1F17] font-semibold tabular-nums">
+                          {(file.size / 1024).toFixed(0)} KB
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#5B7266] uppercase block">Input</span>
+                        <span className="text-[#2D5E0D] font-semibold">224&times;224 RGB</span>
+                      </div>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="space-y-4 py-10 px-3 max-w-xs">
-                  <div className="w-14 h-14 rounded-2xl bg-[#0C1F17] border border-[#0C1F17]/10 flex items-center justify-center text-[#B6F25B] mx-auto">
-                    <UploadCloud className="w-6 h-6" />
+                <div className="space-y-3.5 py-7 px-3 max-w-xs">
+                  <div className="w-12 h-12 rounded-xl bg-[#050D09] border border-[#0C1F17]/10 flex items-center justify-center text-[#B6F25B] mx-auto">
+                    <UploadCloud className="w-5 h-5" />
                   </div>
                   <div className="space-y-1.5">
                     <h2 className="font-display text-2xl font-light text-[#0C1F17]">
-                      Drop a leaf image
+                      Load Leaf Specimen
                     </h2>
                     <p className="font-sans text-xs text-[#4B6356] leading-relaxed">
-                      Drag and drop a clear close-up photograph here, or browse from your
-                      device or camera.
+                      Drag and drop a close-up foliar photograph here, browse from your
+                      device, or select an archival sample below.
                     </p>
                   </div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5B7266]">
@@ -331,11 +343,11 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
               />
 
               {/* Upload Controls */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5 pt-4 border-t border-[#0C1F17]/10 w-full">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 mt-4 pt-4 border-t border-[#0C1F17]/10 w-full">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#0C1F17]/18 bg-[#F4F0E6] hover:border-[#2D5E0D] text-xs font-mono text-[#0C1F17] transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-sm border border-[#0C1F17]/18 bg-[#F4F0E6] hover:border-[#2D5E0D] text-xs font-mono text-[#0C1F17] transition-colors cursor-pointer focus-ring"
                 >
                   <UploadCloud className="w-3.5 h-3.5 text-[#2D5E0D]" />
                   <span>{preview ? "Replace File" : "Browse Files"}</span>
@@ -344,7 +356,7 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                 <button
                   type="button"
                   onClick={() => cameraInputRef.current?.click()}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#0C1F17]/18 bg-[#F4F0E6] hover:border-[#2D5E0D] text-xs font-mono text-[#0C1F17] transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-sm border border-[#0C1F17]/18 bg-[#F4F0E6] hover:border-[#2D5E0D] text-xs font-mono text-[#0C1F17] transition-colors cursor-pointer focus-ring"
                 >
                   <Camera className="w-3.5 h-3.5 text-[#2D5E0D]" />
                   <span>Use Camera</span>
@@ -354,7 +366,7 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full text-xs font-mono text-[#526B5D] hover:text-[#0C1F17] hover:bg-[#0C1F17]/5 transition-colors cursor-pointer focus-ring"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-sm text-xs font-mono text-[#526B5D] hover:text-[#0C1F17] hover:bg-[#0C1F17]/5 transition-colors cursor-pointer focus-ring"
                   >
                     Clear
                   </button>
@@ -362,26 +374,26 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
               </div>
             </div>
 
-            {/* Try Sample Specimen Strip */}
-            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
+            {/* Archival Filmstrip: Try Sample Specimen */}
+            <div className="p-4 rounded-xl bg-[#050D09] text-[#FCFBF7] border border-[#0C1F17] space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#FCFBF7]/10">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#B6F25B] font-semibold">
                   Try Sample Specimen
                 </span>
-                <span className="font-mono text-[10px] text-[#5B7266]">
-                  1-Click Real Inference
+                <span className="font-mono text-[10px] text-[#8EA496]">
+                  Holdout Test Plates
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2.5">
-                {SAMPLE_SPECIMENS.map((sample) => (
+                {SAMPLE_SPECIMENS.map((sample, idx) => (
                   <button
                     key={sample.id}
                     type="button"
                     disabled={loading}
                     onClick={() => handleSampleSelect(sample)}
-                    className="group flex flex-col items-start gap-2 p-2 rounded-xl border border-[#0C1F17]/12 bg-[#F4F0E6] hover:border-[#2D5E0D] disabled:opacity-50 text-left transition-colors cursor-pointer focus-ring"
+                    className="group flex flex-col items-start gap-2 p-2 rounded-lg border border-[#FCFBF7]/12 bg-[#0B1B14] hover:border-[#B6F25B]/60 disabled:opacity-50 text-left transition-colors cursor-pointer focus-ring"
                   >
-                    <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#07120D]">
+                    <div className="relative w-full aspect-[4/3] rounded overflow-hidden bg-[#050D09]">
                       <Image
                         src={sample.src}
                         alt={sample.label}
@@ -390,12 +402,15 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                         sizes="(max-width: 640px) 30vw, 140px"
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
+                      <span className="absolute top-1 left-1 px-1.5 py-0.5 bg-[#050D09]/80 font-mono text-[9px] text-[#B6F25B]">
+                        0{idx + 1}
+                      </span>
                     </div>
-                    <div className="min-w-0 w-full">
-                      <span className="block font-mono text-[10px] font-semibold text-[#0C1F17] truncate">
+                    <div className="min-w-0 w-full space-y-0.5">
+                      <span className="block font-mono text-[10px] font-semibold text-[#FCFBF7] leading-tight">
                         {sample.label}
                       </span>
-                      <span className="block font-mono text-[9px] text-[#526B5D] uppercase tracking-wider">
+                      <span className="block font-mono text-[9px] text-[#8EA496] uppercase tracking-wider">
                         {sample.crop}
                       </span>
                     </div>
@@ -435,7 +450,7 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={() => handleDiagnose()}
-                className="w-full py-3.5 px-6 rounded-full bg-[#0C1F17] hover:bg-[#193B2C] disabled:opacity-60 text-[#F4F0E6] text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer focus-ring shadow-[0_14px_30px_-14px_rgba(12,31,23,0.45)]"
+                className="w-full min-h-[44px] py-3.5 px-6 rounded-sm bg-[#050D09] hover:bg-[#193B2C] disabled:opacity-60 text-[#FCFBF7] font-mono text-xs uppercase tracking-[0.12em] font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer focus-ring"
               >
                 {loading ? (
                   <>
@@ -452,7 +467,7 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
             )}
 
             {/* Capture Guidance */}
-            <div className="p-5 rounded-2xl bg-[#EAE4D6]/85 border border-[#0C1F17]/10 space-y-2.5">
+            <div className="p-5 rounded-xl bg-[#EAE4D6]/85 border border-[#0C1F17]/12 space-y-2.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#2D5E0D] font-semibold block">
                 Capture Guidelines
               </span>
@@ -464,45 +479,37 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
             </div>
           </div>
 
-          {/* RIGHT (7 Cols): Diagnostic Result Sheet */}
+          {/* RIGHT (7 Cols): Dark Optical Specimen Viewport & Diagnostic Dossier */}
           <div className="lg:col-span-7">
             {loading ? (
               <div
-                className="rounded-[24px] bg-[#FAF7F0] border border-[#0C1F17]/12 p-6 sm:p-8 space-y-6 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]"
+                className="rounded-xl bg-[#050D09] text-[#FCFBF7] border border-[#0C1F17] p-6 sm:p-8 space-y-6"
                 role="status"
                 aria-live="polite"
               >
-                <div className="flex items-center gap-3 pb-4 border-b border-[#0C1F17]/10">
-                  <BioVisionMark size={28} variant="light" className="animate-pulse" />
+                <div className="flex items-center gap-3 pb-4 border-b border-[#FCFBF7]/12">
+                  <BioVisionMark size={28} variant="dark" className="animate-pulse" />
                   <div className="space-y-0.5">
-                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2D5E0D] font-semibold">
-                      BioVision Vision Inference
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#B6F25B] font-semibold">
+                      Optical Inference Active
                     </div>
-                    <p className="font-mono text-xs text-[#0C1F17]">
+                    <p className="font-mono text-xs text-[#FCFBF7]">
                       {SCANNING_STEPS[statusTextIndex]}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 animate-pulse">
-                  <div className="w-20 h-20 rounded-full bg-[#0C1F17]/8 shrink-0" />
-                  <div className="space-y-2.5 flex-1">
-                    <div className="h-4 w-28 rounded bg-[#0C1F17]/8" />
-                    <div className="h-8 w-3/4 rounded-lg bg-[#0C1F17]/10" />
-                    <div className="h-3.5 w-1/2 rounded bg-[#0C1F17]/8" />
-                  </div>
-                </div>
-                <div className="h-36 w-full rounded-2xl bg-[#0C1F17]/6 animate-pulse" />
+                <div className="h-56 w-full rounded-lg bg-[#0B1B14] border border-[#FCFBF7]/10 animate-pulse" />
                 <div className="space-y-2.5 animate-pulse">
-                  <div className="h-3.5 w-full rounded bg-[#0C1F17]/8" />
-                  <div className="h-3.5 w-5/6 rounded bg-[#0C1F17]/8" />
+                  <div className="h-4 w-2/3 rounded bg-[#FCFBF7]/10" />
+                  <div className="h-3.5 w-1/2 rounded bg-[#FCFBF7]/8" />
                 </div>
               </div>
             ) : result ? (
               <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-[24px] bg-[#FAF7F0] text-[#0C1F17] border border-[#0C1F17]/12 p-6 sm:p-8 space-y-8 shadow-[0_20px_50px_-24px_rgba(12,31,23,0.28)]"
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="rounded-xl bg-[#FCFBF7] text-[#0C1F17] border border-[#0C1F17]/14 p-6 sm:p-8 space-y-8"
               >
                 {/* Low Confidence Warning */}
                 {isLowConfidence && (
@@ -842,19 +849,66 @@ export const DiagnosisTab: React.FC<DiagnosisTabProps> = ({
                 </div>
               </motion.div>
             ) : (
-              /* Refined Cream Standby Panel */
-              <div className="rounded-[24px] bg-[#FAF7F0] border border-dashed border-[#0C1F17]/20 p-10 sm:p-16 text-center flex flex-col items-center justify-center space-y-5 min-h-[380px]">
-                <div className="w-14 h-14 rounded-2xl bg-[#EAE4D6] border border-[#0C1F17]/10 flex items-center justify-center text-[#2D5E0D]">
-                  <Eye className="w-6 h-6" />
+              /* Dark Optical Specimen Viewport (Standby) */
+              <div
+                className="relative rounded-xl bg-[#050D09] text-[#FCFBF7] border border-[#0C1F17] p-8 sm:p-12 flex flex-col justify-between min-h-[420px] overflow-hidden"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(182, 242, 91, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(182, 242, 91, 0.04) 1px, transparent 1px)",
+                  backgroundSize: "32px 32px",
+                }}
+              >
+                {/* Calibrated optical corner brackets */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-4 left-4 w-3.5 h-3.5 border-t border-l border-[#B6F25B]/55"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-4 right-4 w-3.5 h-3.5 border-t border-r border-[#B6F25B]/55"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-4 left-4 w-3.5 h-3.5 border-b border-l border-[#B6F25B]/55"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-4 right-4 w-3.5 h-3.5 border-b border-r border-[#B6F25B]/55"
+                />
+
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#8EA496]">
+                  <span className="text-[#B6F25B]">Optical Stage &middot; Standby</span>
+                  <span>224&times;224&times;3 RGB</span>
                 </div>
-                <div className="space-y-2 max-w-sm">
-                  <h2 className="font-display text-2xl sm:text-3xl font-light text-[#0C1F17]">
-                    Awaiting Leaf Specimen
-                  </h2>
-                  <p className="font-sans text-sm text-[#4B6356] leading-relaxed">
-                    Select or capture a leaf specimen, or try a sample below, to inspect
-                    top-3 class probabilities, confidence score, and the Grad-CAM saliency map.
-                  </p>
+
+                <div className="my-auto py-8 flex flex-col items-center text-center space-y-4">
+                  <div className="w-14 h-14 rounded-full border border-[#B6F25B]/35 bg-[#0B1B14] flex items-center justify-center text-[#B6F25B]">
+                    <Eye className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-2 max-w-sm">
+                    <h2 className="font-display text-2xl sm:text-3xl font-light text-[#FCFBF7]">
+                      Awaiting Leaf Specimen
+                    </h2>
+                    <p className="font-sans text-sm text-[#B1C2B6] leading-relaxed">
+                      Load a leaf photograph or select an archival sample to inspect Top-3
+                      pathology probabilities and spatial Grad-CAM attribution.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 pt-5 border-t border-[#FCFBF7]/12 font-mono text-[10px]">
+                  <div>
+                    <span className="text-[#8EA496] uppercase block">01 · Backbone</span>
+                    <span className="text-[#FCFBF7] font-semibold">EfficientNet-B0</span>
+                  </div>
+                  <div>
+                    <span className="text-[#8EA496] uppercase block">02 · Saliency</span>
+                    <span className="text-[#FCFBF7] font-semibold">top_conv Grad-CAM</span>
+                  </div>
+                  <div>
+                    <span className="text-[#8EA496] uppercase block">03 · Taxonomy</span>
+                    <span className="text-[#B6F25B] font-semibold">62 Classes</span>
+                  </div>
                 </div>
               </div>
             )}

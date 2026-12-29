@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
-  FileText,
   Printer,
   Copy,
   Check,
@@ -324,57 +323,57 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
           description="Combine your latest leaf disease diagnosis and UN FAOSTAT yield forecast into a printable summary sheet with reference context."
         />
 
-        <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-10 sm:py-14 px-6 sm:px-10 lg:px-14">
-          <div className="max-w-[1380px] mx-auto rounded-[24px] p-8 sm:p-12 bg-[#FAF7F0] border border-[#0C1F17]/12 space-y-8 shadow-[0_14px_38px_-22px_rgba(12,31,23,0.22)]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#0C1F17]/12">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#0C1F17] text-[#B6F25B] flex items-center justify-center shrink-0">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <div className="space-y-0.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-light text-[#0C1F17]">
-                    Complete both analyses to generate your report
-                  </h2>
-                  <p className="font-sans text-sm text-[#4B6356]">
-                    Your session results are saved automatically as you move between workbench tools.
-                  </p>
-                </div>
+        <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain text-[#0C1F17] py-8 sm:py-12 px-6 sm:px-10 lg:px-14">
+          <div className="max-w-[1380px] mx-auto rounded-xl p-6 sm:p-10 bg-[#FCFBF7] border border-[#0C1F17]/14 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#0C1F17]/14">
+              <div className="space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#2D5E0D] font-semibold block">
+                  Archival Dossier Checklist
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-light text-[#0C1F17]">
+                  Complete both analyses to compile your dossier
+                </h2>
+                <p className="font-sans text-sm text-[#4B6356]">
+                  Session results persist automatically as you move between Diagnosis and Forecast.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setUseSampleDossier(true)}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-sm border border-[#0C1F17]/22 hover:border-[#2D5E0D] bg-[#F4F0E6] text-xs font-mono uppercase tracking-[0.1em] font-semibold text-[#0C1F17] transition-colors cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#2D5E0D]" />
+                <span>Preview Sample Layout</span>
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0C1F17]/12">
               {/* Step 1: Diagnosis */}
-              <div
-                className={`p-6 rounded-2xl border flex flex-col justify-between gap-6 ${
-                  hasDiagnosis
-                    ? "bg-[#E9F3DC] border-[#3E7614]/35"
-                    : "bg-[#F4F0E6] border-[#0C1F17]/12"
-                }`}
-              >
-                <div className="space-y-3">
+              <div className="py-5 md:py-2 md:pr-8 flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-[#2D5E0D] font-semibold uppercase tracking-[0.12em]">
-                      01 &middot; Disease Diagnosis
+                    <span className="text-[#2D5E0D] font-semibold uppercase tracking-[0.14em]">
+                      01 &middot; Foliar Diagnosis
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                      className={`px-2.5 py-0.5 rounded-sm text-[10px] font-semibold uppercase tracking-wider ${
                         hasDiagnosis
-                          ? "bg-[#3E7614]/15 text-[#28540D]"
-                          : "bg-[#FFF4DC] text-[#7A4B00]"
+                          ? "bg-[#E2F3D1] text-[#28540D]"
+                          : "bg-[#EAE4D6] text-[#4B6356]"
                       }`}
                     >
-                      {hasDiagnosis ? "Ready" : "Needed"}
+                      {hasDiagnosis ? "Ready" : "Pending"}
                     </span>
                   </div>
 
                   <div>
                     <div className="font-display text-2xl text-[#0C1F17]">
-                      {hasDiagnosis ? diag.disease : "No leaf analyzed yet"}
+                      {hasDiagnosis ? diag.disease : "No leaf specimen analyzed"}
                     </div>
                     <p className="text-xs text-[#4B6356] font-mono mt-1">
                       {hasDiagnosis
                         ? `${diag.crop} · ${(diag.probability * 100).toFixed(1)}% confidence`
-                        : "Upload a leaf image to obtain class predictions and Grad-CAM."}
+                        : "Upload a leaf photograph or run a sample specimen for Grad-CAM."}
                     </p>
                   </div>
                 </div>
@@ -382,39 +381,33 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
                 <Link href="/diagnosis">
                   <button
                     type="button"
-                    className={`w-full py-2.5 px-4 rounded-full font-mono text-xs uppercase tracking-[0.08em] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    className={`min-h-[44px] py-2.5 px-5 rounded-sm font-mono text-xs uppercase tracking-[0.1em] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       hasDiagnosis
-                        ? "border border-[#0C1F17]/20 text-[#0C1F17] hover:bg-[#0C1F17]/5"
-                        : "bg-[#0C1F17] text-[#F4F0E6] hover:bg-[#193B2C]"
+                        ? "border border-[#0C1F17]/22 text-[#0C1F17] hover:bg-[#0C1F17]/5"
+                        : "bg-[#050D09] text-[#FCFBF7] hover:bg-[#193B2C]"
                     }`}
                   >
-                    <Scan className="w-3.5 h-3.5" />
-                    <span>{hasDiagnosis ? "Run Another Diagnosis" : "Open Diagnosis Tool"}</span>
+                    <Scan className="w-3.5 h-3.5 text-[#B6F25B]" />
+                    <span>{hasDiagnosis ? "Run Another Diagnosis" : "Open Diagnosis Lab"}</span>
                   </button>
                 </Link>
               </div>
 
               {/* Step 2: Yield Forecast */}
-              <div
-                className={`p-6 rounded-2xl border flex flex-col justify-between gap-6 ${
-                  hasYield
-                    ? "bg-[#E9F3DC] border-[#3E7614]/35"
-                    : "bg-[#F4F0E6] border-[#0C1F17]/12"
-                }`}
-              >
-                <div className="space-y-3">
+              <div className="py-5 md:py-2 md:pl-8 flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-[#2D5E0D] font-semibold uppercase tracking-[0.12em]">
+                    <span className="text-[#2D5E0D] font-semibold uppercase tracking-[0.14em]">
                       02 &middot; Yield Forecast
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                      className={`px-2.5 py-0.5 rounded-sm text-[10px] font-semibold uppercase tracking-wider ${
                         hasYield
-                          ? "bg-[#3E7614]/15 text-[#28540D]"
-                          : "bg-[#FFF4DC] text-[#7A4B00]"
+                          ? "bg-[#E2F3D1] text-[#28540D]"
+                          : "bg-[#EAE4D6] text-[#4B6356]"
                       }`}
                     >
-                      {hasYield ? "Ready" : "Needed"}
+                      {hasYield ? "Ready" : "Pending"}
                     </span>
                   </div>
 
@@ -422,12 +415,12 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
                     <div className="font-display text-2xl text-[#0C1F17]">
                       {hasYield
                         ? `${effectiveYield.predicted_yield_tonnes_ha.toFixed(2)} t/ha`
-                        : "No forecast computed yet"}
+                        : "No harvest forecast computed"}
                     </div>
                     <p className="text-xs text-[#4B6356] font-mono mt-1">
                       {hasYield
                         ? `${effectiveYield.inputs.Item} in ${effectiveYield.inputs.Area}`
-                        : "Run the UN FAOSTAT forecaster with regional climate inputs."}
+                        : "Run the UN FAOSTAT forecaster with regional climate parameters."}
                     </p>
                   </div>
                 </div>
@@ -435,32 +428,17 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
                 <Link href="/forecast">
                   <button
                     type="button"
-                    className={`w-full py-2.5 px-4 rounded-full font-mono text-xs uppercase tracking-[0.08em] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    className={`min-h-[44px] py-2.5 px-5 rounded-sm font-mono text-xs uppercase tracking-[0.1em] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       hasYield
-                        ? "border border-[#0C1F17]/20 text-[#0C1F17] hover:bg-[#0C1F17]/5"
-                        : "bg-[#0C1F17] text-[#F4F0E6] hover:bg-[#193B2C]"
+                        ? "border border-[#0C1F17]/22 text-[#0C1F17] hover:bg-[#0C1F17]/5"
+                        : "bg-[#050D09] text-[#FCFBF7] hover:bg-[#193B2C]"
                     }`}
                   >
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    <span>{hasYield ? "Update Forecast" : "Open Yield Forecaster"}</span>
+                    <TrendingUp className="w-3.5 h-3.5 text-[#B6F25B]" />
+                    <span>{hasYield ? "Update Forecast" : "Open Yield Console"}</span>
                   </button>
                 </Link>
               </div>
-            </div>
-
-            {/* Optional Illustrative Sample Preview */}
-            <div className="pt-6 border-t border-[#0C1F17]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-xs text-[#4B6356] font-sans">
-                Want to preview the printable report layout before running both models?
-              </p>
-              <button
-                type="button"
-                onClick={() => setUseSampleDossier(true)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-[#0C1F17]/20 hover:border-[#2D5E0D] bg-[#F4F0E6] text-xs font-mono text-[#0C1F17] transition-colors cursor-pointer shrink-0"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#3E7614]" />
-                <span>Preview Sample Layout</span>
-              </button>
             </div>
           </div>
         </div>
@@ -520,14 +498,14 @@ Note: Treatment tiers and revenue figures are general reference estimates, not M
         />
       </div>
 
-      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain py-10 sm:py-14 px-6 sm:px-10 lg:px-14 print:bg-white print:p-0">
+      <div className="flex-1 w-full bg-[#F4F0E6] bg-cream-grain py-8 sm:py-12 px-6 sm:px-10 lg:px-14 print:bg-white print:p-0">
         <div className="max-w-[1380px] mx-auto">
-      {/* Cream Paper Report Document */}
+      {/* Archival Cream Paper Dossier */}
       <motion.article
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="rounded-[26px] bg-[#FAF7F0] text-[#0C1F17] border border-[#0C1F17]/12 p-6 sm:p-10 lg:p-14 space-y-11 shadow-[0_24px_60px_-24px_rgba(12,31,23,0.28)] print:shadow-none print:border-none print:rounded-none print:p-0 print:bg-white"
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-xl bg-[#FCFBF7] text-[#0C1F17] border border-[#0C1F17]/15 p-6 sm:p-10 lg:p-12 space-y-10 print:shadow-none print:border-none print:rounded-none print:p-0 print:bg-white"
       >
         {/* Sample Preview Banner */}
         {isSampleMode && (
