@@ -221,8 +221,4 @@ curl -X POST http://127.0.0.1:8000/api/forecast \
 ```
 
 ---
-
-## Documentation & Academic Reference
-
-- **[PROJECT_AND_VIVA_GUIDE.md](PROJECT_AND_VIVA_GUIDE.md):** Complete A-to-Z technical reference covering model architectures, training pipelines, Grad-CAM derivations, frontend/backend code walkthroughs, and **15 detailed Viva Q&A items**.
 - **Disclaimer:** Disease yield-loss penalties (`0% / -20% / -50%`) and commodity valuations in the Report Builder are illustrative agronomic scenarios rather than trained ML outputs.
