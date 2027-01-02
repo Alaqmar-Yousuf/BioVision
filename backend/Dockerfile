@@ -16,7 +16,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend /app/backend
 COPY models /app/models
 COPY reports /app/reports
-COPY gradcam.py /app/gradcam.py
 
 EXPOSE 8000
 
